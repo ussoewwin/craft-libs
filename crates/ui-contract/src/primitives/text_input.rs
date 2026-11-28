@@ -1,6 +1,6 @@
 //! The types of text parts and editors (18.2, 18.4): keys, options, completion and the own-caret editor state.
 
-use crate::primitives::TextLayout;
+use crate::primitives::{ColorRanges, TextLayout};
 use crate::runtime::env::{Label, Message};
 use crate::style::Ink;
 use craft_behavior::{PartKey, TextPos};
@@ -52,8 +52,6 @@ pub enum TabKey {
 /// Whether a pasted text is whole ([`TextOptions::whole_paste`]).
 type WholePaste = dyn Fn(&str) -> bool;
 
-pub use crate::runtime::egui::text_ink::{COLORED_TEXT_LIMIT, ColorRange, ColorRanges, RangeInk};
-
 /// How a text part behaves beyond its codec.
 #[derive(Clone)]
 pub struct TextOptions {
@@ -70,6 +68,7 @@ pub struct TextOptions {
     /// A parsable draft applies as typed whatever the codec says.
     pub live: bool,
     /// The owner of the current draft, when the same field can edit different values.
+    /// A change retires the old draft, editor history and composition while preserving the field's focus.
     pub edit_target: Option<egui::IdSalt>,
     /// Escape clears the text and commits the empty text while text shows, and goes on to the host once it is empty.
     pub clear_on_escape: bool,
@@ -146,7 +145,7 @@ pub struct TextOptions {
     /// Colours stretches of the text: the ranges it gives, in order, take their inks and the rest the part's ink. A range
     /// that is empty, overlaps the one before, ends past the text or splits a character is skipped. Colour is display
     /// only: editing, the caret, selection, wrapping and what assistive technology reads are as without it. A masked or
-    /// disabled part, and a text past [`COLORED_TEXT_LIMIT`], show no colours.
+    /// disabled part, and a text past [`COLORED_TEXT_LIMIT`](crate::primitives::COLORED_TEXT_LIMIT), show no colours.
     pub color_ranges: Option<Arc<ColorRanges>>,
 }
 

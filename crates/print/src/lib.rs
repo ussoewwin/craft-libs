@@ -625,7 +625,7 @@ const DISCOVERY_LIMIT: std::time::Duration = std::time::Duration::from_secs(10);
 pub fn printers() -> Vec<Printer> {
     #[cfg(all(unix, not(target_arch = "wasm32")))]
     {
-        printers_via(&mut lpstat_command(), QUEUES_LIMIT, &mut lpstat_e_command(), DISCOVERY_LIMIT)
+        printers_via(&mut lpstat_command(), QUEUES_LIMIT, &mut lpstat_e_command(), DISCOVERY_LIMIT, &Clock::REAL)
     }
     #[cfg(windows)]
     {
@@ -637,32 +637,33 @@ pub fn printers() -> Vec<Printer> {
     }
 }
 
-/// [`printers`] with the two `lpstat` commands and their limits supplied, so tests can stand in a
-/// command that hangs.
+/// [`printers`] with the two `lpstat` commands, their limits and the clock the limits are kept
+/// against supplied, so tests can stand in a command that hangs.
 #[cfg(all(unix, not(target_arch = "wasm32")))]
 fn printers_via(
     queues: &mut std::process::Command,
     queues_limit: std::time::Duration,
     available: &mut std::process::Command,
     available_limit: std::time::Duration,
+    clock: &Clock<'_>,
 ) -> Vec<Printer> {
-    printers_via_checked(queues, queues_limit, available, available_limit).unwrap_or_default()
+    printers_via_checked(queues, queues_limit, available, available_limit, clock).unwrap_or_default()
 }
 
 /// [`printers_via`], keeping a listing that could not be asked as `None`: a spooler that did not
-/// answer is not a system without printers, and the two callers need to tell them apart.
+/// answer is not a system without printers, and the callers that must not confuse the two read it.
 #[cfg(all(unix, not(target_arch = "wasm32")))]
 fn printers_via_checked(
     queues: &mut std::process::Command,
     queues_limit: std::time::Duration,
     available: &mut std::process::Command,
     available_limit: std::time::Duration,
+    clock: &Clock<'_>,
 ) -> Option<Vec<Printer>> {
-    // `lpstat -p` exits 1 with only driverless printers ("No destinations added") and `-e` still
-    // finds those, so that exit is an answer. Any other failed exit is a scheduler that could not
-    // list its queues: it is a failure of the listing, not a system without printers.
-    let (out, err, status) = match output_within_full(queues, queues_limit) {
-        Ok(all) => all,
+    // Exits 1 with only driverless printers ("No destinations added"); `-e` still finds them, so
+    // the exit status isn't checked.
+    let queues = match output_within(queues, queues_limit, clock) {
+        Ok(out) => String::from_utf8_lossy(&out).into_owned(),
         Err(e) if e.kind() == std::io::ErrorKind::NotFound => {
             // A Flatpak needs lpstat/lp bundled plus the CUPS socket and Avahi (see README).
             log::warn!("no printers: lpstat could not run ({e}); install the CUPS client tools");
@@ -673,18 +674,9 @@ fn printers_via_checked(
             return None;
         }
     };
-    let queues = String::from_utf8_lossy(&out).into_owned();
-    if !status.success() {
-        let err = String::from_utf8_lossy(&err);
-        let driverless_only = err.contains("No destinations added") || queues.contains("No destinations added");
-        if !driverless_only {
-            log::warn!("no printers: the CUPS scheduler did not list its queues ({status}): {}", err.trim());
-            return None;
-        }
-    }
     // A spooler without `-e`, or one whose discovery doesn't answer in time, only loses the
     // driverless names.
-    let available = match output_within(available, available_limit) {
+    let available = match output_within(available, available_limit, clock) {
         Ok(out) => Some(String::from_utf8_lossy(&out).into_owned()),
         Err(e) => {
             log::info!("lpstat -e gave no driverless printers ({e})");
@@ -698,36 +690,39 @@ fn printers_via_checked(
 /// empty system.
 #[cfg(all(unix, not(target_arch = "wasm32")))]
 fn printers_checked() -> Option<Vec<Printer>> {
-    printers_via_checked(&mut lpstat_command(), QUEUES_LIMIT, &mut lpstat_e_command(), DISCOVERY_LIMIT)
+    printers_via_checked(&mut lpstat_command(), QUEUES_LIMIT, &mut lpstat_e_command(), DISCOVERY_LIMIT, &Clock::REAL)
 }
 
 /// The queue's current choices from `lpoptions -p NAME -l`, run like the `lpstat` commands: its
 /// output capped, and given `limit` to answer (none when it doesn't).
 #[cfg(all(unix, not(target_arch = "wasm32")))]
 fn queue_defaults(command: &mut std::process::Command, limit: std::time::Duration) -> Vec<(String, String)> {
-    output_within(command, limit).map(|out| parse_lpoptions(&String::from_utf8_lossy(&out))).unwrap_or_default()
+    output_within(command, limit, &Clock::REAL).map(|out| parse_lpoptions(&String::from_utf8_lossy(&out))).unwrap_or_default()
 }
 
 /// The most of a command's output that is read: far more than any `lpstat` listing.
 #[cfg(all(unix, not(target_arch = "wasm32")))]
 const OUTPUT_CAP: u64 = 4 << 20;
 
-/// Run `command` and collect its standard output, giving it `limit`: a command still running
-/// then is killed and reaped, and the error is `TimedOut`. Standard input and error are not
-/// connected. The exit status is not checked, as `Command::output` leaves it to the caller.
+/// The time [`output_within`] keeps a command's limit against (`now`), and how it waits before
+/// it checks on the command again (`pause`).
 #[cfg(all(unix, not(target_arch = "wasm32")))]
-fn output_within(command: &mut std::process::Command, limit: std::time::Duration) -> std::io::Result<Vec<u8>> {
-    output_within_full(command, limit).map(|(out, _, _)| out)
+struct Clock<'a> {
+    now: &'a dyn Fn() -> std::time::Instant,
+    pause: &'a dyn Fn(),
 }
 
-/// [`output_within`] with the command's exit status and its standard error: whether the scheduler
-/// answered at all is not the same as whether it listed a queue, and only the caller knows which
-/// exits are answers.
 #[cfg(all(unix, not(target_arch = "wasm32")))]
-fn output_within_full(
-    command: &mut std::process::Command,
-    limit: std::time::Duration,
-) -> std::io::Result<(Vec<u8>, Vec<u8>, std::process::ExitStatus)> {
+impl Clock<'static> {
+    /// The real clock, checking on the command every 10 ms.
+    const REAL: Clock<'static> = Clock { now: &std::time::Instant::now, pause: &|| std::thread::sleep(std::time::Duration::from_millis(10)) };
+}
+
+/// Run `command` and collect its standard output, giving it `limit` on `clock`: a command still
+/// running then is killed and reaped, and the error is `TimedOut`. Standard input and error are
+/// not connected. The exit status is not checked, as `Command::output` leaves it to the caller.
+#[cfg(all(unix, not(target_arch = "wasm32")))]
+fn output_within(command: &mut std::process::Command, limit: std::time::Duration, clock: &Clock<'_>) -> std::io::Result<Vec<u8>> {
     use std::io::Read as _;
     use std::process::Stdio;
     let mut child = command.stdin(Stdio::null()).stdout(Stdio::piped()).stderr(Stdio::piped()).spawn()?;
@@ -768,30 +763,23 @@ fn output_within_full(
         }
     }
     let timed_out = || std::io::Error::new(std::io::ErrorKind::TimedOut, format!("the command did not answer within {limit:?}"));
-    // One deadline for the call and for both pipes, plus a moment's grace so output written just
-    // before an exit at the deadline counts: collecting the second pipe never restarts the wait.
-    let deadline = std::time::Instant::now() + limit;
-    let grace = std::time::Duration::from_millis(100);
-    let collect = |rx: &std::sync::mpsc::Receiver<std::io::Result<Vec<u8>>>| -> std::io::Result<Vec<u8>> {
-        let left = (deadline + grace).saturating_duration_since(std::time::Instant::now());
-        match rx.recv_timeout(left) {
-            Ok(read) => read,
-            Err(std::sync::mpsc::RecvTimeoutError::Timeout) => Err(timed_out()),
-            Err(std::sync::mpsc::RecvTimeoutError::Disconnected) => Err(std::io::Error::other("the command's output was lost")),
-        }
-    };
+    let deadline = (clock.now)() + limit;
     loop {
         match child.try_wait() {
-            Ok(Some(status)) => {
-                let out = collect(&rx)?;
-                let err = collect(&erx)?;
-                return Ok((out, err, status));
+            Ok(Some(_)) => {
+                // A moment's grace, so output written just before an exit at the deadline counts.
+                let left = deadline.saturating_duration_since((clock.now)()).max(std::time::Duration::from_millis(100));
+                return match rx.recv_timeout(left) {
+                    Ok(read) => read,
+                    Err(std::sync::mpsc::RecvTimeoutError::Timeout) => Err(timed_out()),
+                    Err(std::sync::mpsc::RecvTimeoutError::Disconnected) => Err(std::io::Error::other("the command's output was lost")),
+                };
             }
-            Ok(None) if std::time::Instant::now() >= deadline => {
+            Ok(None) if (clock.now)() >= deadline => {
                 stop(&mut child);
                 return Err(timed_out());
             }
-            Ok(None) => std::thread::sleep(std::time::Duration::from_millis(10)),
+            Ok(None) => (clock.pause)(),
             Err(e) => {
                 stop(&mut child);
                 return Err(e);
