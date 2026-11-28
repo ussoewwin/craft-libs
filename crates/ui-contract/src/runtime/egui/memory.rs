@@ -30,13 +30,13 @@ fn remove(ctx: &Context, key: RawKey) -> Option<Removed> {
 }
 
 /// Moves the slot of type `T` under `id` out of context data.
-pub(crate) fn take<T: Any + Send + Sync>(ctx: &Context, id: Id) -> Option<T> {
+pub fn take<T: Any + Send + Sync>(ctx: &Context, id: Id) -> Option<T> {
     let boxed = take_boxed::<T>(ctx, id)?;
     boxed.downcast::<T>().ok().map(|value| *value)
 }
 
 /// Stores `value` under `id`. The entry it replaces is dropped after the data lock is released.
-pub(crate) fn put<T: Any + Clone + Send + Sync>(ctx: &Context, id: Id, value: T) {
+pub fn put<T: Any + Clone + Send + Sync>(ctx: &Context, id: Id, value: T) {
     let replaced = ctx.data_mut(|data| {
         let old = take_raw::<T>(data, id);
         data.insert_temp(id, value);
@@ -46,7 +46,7 @@ pub(crate) fn put<T: Any + Clone + Send + Sync>(ctx: &Context, id: Id, value: T)
 }
 
 /// A copy of the plain value under `id`, read in place: `Copy` means no slot code runs under the data lock.
-pub(crate) fn peek_copy<T: Any + Copy + Send + Sync>(ctx: &Context, id: Id) -> Option<T> {
+pub fn peek_copy<T: Any + Copy + Send + Sync>(ctx: &Context, id: Id) -> Option<T> {
     ctx.data(|data| data.get_temp::<T>(id))
 }
 
