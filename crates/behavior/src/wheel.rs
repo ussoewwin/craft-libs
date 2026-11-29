@@ -101,6 +101,13 @@ pub struct Wheel {
     pub gathered: Vec2,
     /// Whether the owner marked the running gesture moved (`Pointer::mark_wheel_moved`).
     pub moved: bool,
+    /// The modifiers held at any point of the running gesture so far, this share's included: those of its wheel events
+    /// and of the key events between them, so a key tapped between two events counts until the gesture ends. For the
+    /// taker that owns the gesture; another taker's share holds its own `mods`.
+    pub held: Mods,
+    /// A wheel event of the running gesture, or one less than [`GESTURE_GAP`] seconds before it began, arrived while a
+    /// modal layer held the wheel: the turn began or went on under the modal, and it stays marked until it ends.
+    pub modal: bool,
 }
 
 /// The eased motion of a canvas's line wheel: notches gather into owed motion that later passes pay out.
@@ -247,6 +254,8 @@ impl Wheel {
             touch_pan: Vec2::ZERO,
             gathered: Vec2::ZERO,
             moved: false,
+            held: mods,
+            modal: false,
         }
     }
 
@@ -446,14 +455,17 @@ impl<O> WheelTaker<O> {
 
     /// The taker a shape with `sense` registers, `None` when `sense` has no wheel bit: `WHEEL` takes both scroll
     /// axes and zoom; `WHEEL_X`, `WHEEL_Y` and `WHEEL_ZOOM` take one share each and combine; `WHEEL_ZOOMS_VIEW`
-    /// makes a zoom zone.
+    /// makes a zoom zone; `WHEEL_Y_FOCUSED` takes the vertical share and makes the taker gated, so every axis it takes
+    /// waits for focus or arming.
     pub fn for_sense(owner: O, rect: Rect, sense: Sense) -> Option<Self> {
         let all = sense.contains(Sense::WHEEL);
+        let focused = sense.contains(Sense::WHEEL_Y_FOCUSED);
         let taker = WheelTaker::new(owner, rect)
             .horizontal(all || sense.contains(Sense::WHEEL_X))
-            .vertical(all || sense.contains(Sense::WHEEL_Y))
+            .vertical(all || focused || sense.contains(Sense::WHEEL_Y))
             .zoom(all || sense.contains(Sense::WHEEL_ZOOM))
-            .zooms_view(sense.contains(Sense::WHEEL_ZOOMS_VIEW));
+            .zooms_view(sense.contains(Sense::WHEEL_ZOOMS_VIEW))
+            .gated(focused);
         (taker.horizontal || taker.vertical || taker.zoom || taker.zooms_view).then_some(taker)
     }
 
