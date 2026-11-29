@@ -446,6 +446,7 @@ impl<'a, K: Clone + Eq + Hash + Send + Sync + MemoProps + 'static> PresetBrowser
     /// the drop rules (`takes_drop`) and the payload maps (`drag_payload`). The host gives a new version whenever one
     /// of them would answer differently. While the version holds and nothing reaches the presets, their view repaints
     /// its last run; without a version a browser with any of those closures runs its view in every pass.
+    // design: allow[props/hand-setter](the version keys the host's closures for replay; no derive owns it)
     pub fn host_version(mut self, version: u64) -> Self {
         self.host_version = Some(version);
         self

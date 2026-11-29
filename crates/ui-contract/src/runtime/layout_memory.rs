@@ -515,6 +515,23 @@ pub(crate) fn typical(ctx: &Context, kind: Id) -> Option<Vec2> {
 
 /// Notes `size` as what a block of `kind` recorded, for the passes after this one ([`typical`]). A measuring run notes
 /// nothing. A replay of the run keeps the note ([`keep`]).
+/// Stores the distance from the top of the control of `size` of the row `id` to its first baseline, for the
+/// next pass's label placement, and for the first appearance of later rows with a control of `size`.
+///
+/// It sits here rather than beside the label placement because the access scope records a row's baseline at
+/// the container's report step, which is the runtime's own layer.
+pub(crate) fn record_baseline(ctx: &Context, id: Id, size: Option<craft_theme::ControlSize>, baseline: f32) {
+    record(ctx, crate::runtime::memory::sub(id, "baseline"), Vec2::new(0.0, baseline));
+    if let Some(size) = size {
+        note_typical(ctx, baseline_kind(size), Vec2::new(0.0, baseline));
+    }
+}
+
+/// The memory key of a control size's typical baseline.
+pub(crate) fn baseline_kind(size: craft_theme::ControlSize) -> Id {
+    crate::runtime::memory::unique(("label control baseline", size))
+}
+
 pub(crate) fn note_typical(ctx: &Context, kind: Id, size: Vec2) {
     if !real(ctx) {
         return;

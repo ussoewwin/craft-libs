@@ -154,9 +154,9 @@ pub mod geom {
         type Output = Mat4;
         fn mul(self, o: Mat4) -> Mat4 {
             let mut r = [[0.0; 4]; 4];
-            for i in 0..4 {
-                for j in 0..4 {
-                    r[i][j] = (0..4).map(|k| self.0[i][k] * o.0[k][j]).sum();
+            for (i, row) in r.iter_mut().enumerate() {
+                for (j, cell) in row.iter_mut().enumerate() {
+                    *cell = (0..4).map(|k| self.0[i][k] * o.0[k][j]).sum();
                 }
             }
             Mat4(r)

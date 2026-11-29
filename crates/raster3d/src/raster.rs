@@ -155,11 +155,11 @@ fn clip_poly(poly: Vec<Corner>) -> Vec<Corner> {
                 let (p, q) = if from_b { (b, a) } else { (a, b) };
                 let mut c = [0.0; 4];
                 let mut w = [0.0; 3];
-                for k in 0..4 {
-                    c[k] = p.0[k] + (q.0[k] - p.0[k]) * t;
+                for (k, slot) in c.iter_mut().enumerate() {
+                    *slot = p.0[k] + (q.0[k] - p.0[k]) * t;
                 }
-                for k in 0..3 {
-                    w[k] = p.1[k] + (q.1[k] - p.1[k]) * t;
+                for (k, slot) in w.iter_mut().enumerate() {
+                    *slot = p.1[k] + (q.1[k] - p.1[k]) * t;
                 }
                 out.push((c, w));
             }
@@ -349,9 +349,9 @@ fn frag(s: &Scene, t: &STri, l: [f32; 3]) -> Frag {
     let v: [&Vertex; 3] = [0, 1, 2].map(|k| &s.vertices[s.indices[base + k] as usize]);
     // Weights over the original vertices.
     let mut wv = [0.0f32; 3];
-    for c in 0..3 {
-        for k in 0..3 {
-            wv[k] += l[c] * t.w[c][k];
+    for (c, weight) in l.iter().enumerate() {
+        for (k, slot) in wv.iter_mut().enumerate() {
+            *slot += weight * t.w[c][k];
         }
     }
     let mut f = Frag { pos: [0.0; 3], normal: [0.0; 3], uv: [0.0; 2], tangent: [0.0; 4], material: v[0].material, front: t.front };

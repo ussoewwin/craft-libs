@@ -563,9 +563,23 @@ mod tests {
         path: PathBuf,
     }
 
+    /// `fs::canonicalize` answers a verbatim (`\\?\`) path on Windows, and a path with that prefix loses its
+    /// `..` segments before the validator can see them: the fixture that checks the rejection cannot then express
+    /// one. The prefix is only a Win32 spelling rule, so dropping it keeps the same directory and lets the path
+    /// carry what the trial builds.
+    fn plain(path: PathBuf) -> PathBuf {
+        #[cfg(windows)]
+        {
+            if let Some(rest) = path.as_os_str().to_string_lossy().strip_prefix(r"\\?\") {
+                return PathBuf::from(rest);
+            }
+        }
+        path
+    }
+
     impl TempDir {
         fn new(label: &str) -> Self {
-            let base = fs::canonicalize(std::env::temp_dir()).unwrap_or_else(|_| std::env::temp_dir());
+            let base = plain(fs::canonicalize(std::env::temp_dir()).unwrap_or_else(|_| std::env::temp_dir()));
             let id = TEST_DIR_COUNTER.fetch_add(1, Ordering::Relaxed);
             let path = base.join(format!("craft-nightly-test-{label}-{}-{id}", std::process::id()));
             fs::create_dir_all(&path).expect("create temp test dir");
