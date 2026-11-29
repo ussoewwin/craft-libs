@@ -2,6 +2,17 @@
 
 All crates share the workspace version. See [the versioning policy](docs/versioning.md).
 
+## Unreleased
+
+### StencilCraft document model
+
+- Geometry is stored once in `Document.shapes`. Organizational layers reference shape IDs
+  through `Layer.members`, and the independent, ordered `Document.operations` hold production
+  passes with their own `OperationSettings` and shape memberships. Guide operations are non-output.
+- The native header now uses format version 2. This pre-release format supersedes the earlier
+  schema: readers reject version 1 and other unsupported versions. Builds predating this change
+  cannot open version 2 files.
+
 ## v1.1.3
 
 - **Release Notes:** [GitHub Release v1.1.3](https://github.com/ussoewwin/craft-libs/releases/tag/v1.1.3)

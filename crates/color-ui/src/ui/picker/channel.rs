@@ -10,11 +10,12 @@ use craft_ui::contract::{
     Bind, Common, Component, Cx, DisabledLook, EditResponse, Gap, GlyphLabel, LabelKind, MeasureCx, NoValue, Outcome, PartsCx, Pointer as _, Role,
     Show as _, ShowContainer as _, SideLabel, Sizing,
 };
-use craft_ui::form::{Field, SliderField, SliderFieldLayout};
+use craft_ui::form::{Field, FieldDecimals, SliderField, SliderFieldLayout};
 use craft_ui::layout_components::Row;
 use craft_ui::primitives::{PaintShape, StrokeWidth};
 use craft_ui::runtime::egui::memory;
 use craft_ui::runtime::env::{Label, UnitKind};
+use craft_ui::runtime::memory::sub;
 use craft_ui::runtime::pointer;
 use craft_ui::style::{ComponentStyle, DataColor, StyleColor, StyleCx};
 use craft_ui::value_drag::{SliderThumb, TrackFace};
@@ -150,7 +151,8 @@ impl Component for TrackRamp {
     }
 }
 
-/// The slider and number field of a channel, over `value`, with `track` colours on the groove.
+/// The slider and number field of a channel, over `value`, with `track` colours on the groove. The field shows the
+/// decimals the rule declares, a percent channel too ("67", not the percent look's "66.7").
 pub(crate) fn channel_slider<'a>(
     name: Label,
     value: Bind<'a, f64>,
@@ -158,7 +160,7 @@ pub(crate) fn channel_slider<'a>(
     unit: ChannelUnit,
     track: Option<(Vec<Srgba>, bool)>,
 ) -> SliderField<'a> {
-    let field = SliderField::new(name, value, rule.range.clone()).step(rule.step);
+    let field = SliderField::new(name, value, rule.range.clone()).step(rule.step).field_decimals(FieldDecimals::Fixed(usize::from(rule.decimals)));
     let field = match unit {
         ChannelUnit::None => field,
         ChannelUnit::Percent => field.unit_kind(UnitKind::Percent),
@@ -173,7 +175,8 @@ pub(crate) fn channel_slider<'a>(
 
 /// One channel on one line, as Photoshop's Color panel draws it: the label at the start (the channel's short label
 /// where one is given, "C"), which scrubs the value, the slider over the channel's colours with the pointer under its
-/// track, and the number field with its unit at the end, as wide as its widest value.
+/// track, and the number field with its unit at the end, as wide as its widest value, showing the channel's declared
+/// decimals.
 #[derive(craft_ui::contract::Pattern)]
 pub struct ChannelRow<'a> {
     label: Label,
@@ -350,23 +353,24 @@ impl Component for UnitsCell {
     }
 
     fn update(&mut self, cx: &mut Cx<'_, Self>) {
-        let first = cx.id.with("units-first-click");
-        let ctx = &cx.response.ctx;
+        let first = sub(cx.core.id, "units-first-click");
         // A press off the cell ends the cell's click run, even when it starts a new count that the next click on the
         // cell continues.
-        if pointer::frame(ctx).press.is_some_and(|press| !cx.response.rect.contains(press.origin)) {
-            memory::take::<(f64, u32)>(ctx, first);
+
+        if pointer::frame(&cx.response.ctx).press.is_some_and(|press| !cx.response.rect.contains(press.origin)) {
+            *cx.core.memory.shown::<Option<(f64, u32)>>(first) = None;
         }
         let PressPhase::Release { start, click: true, .. } = cx.part(UNITS).press.phase else { return };
         // The click count also counts a press just beside the cell, on the number field, so a click is the second of a
         // double click only when the click just before it, by the count, was a click on this cell.
-        let earlier = memory::peek_copy::<(f64, u32)>(ctx, first);
+
+        let earlier = *cx.core.memory.shown::<Option<(f64, u32)>>(first);
         let follows = earlier.is_some_and(|(time, clicks)| start.clicks == clicks + 1 && start.time - time <= MULTI_CLICK_TIME);
         if start.clicks >= 2 && follows {
             self.double_clicked = true;
-            memory::take::<(f64, u32)>(ctx, first);
+            *cx.core.memory.shown::<Option<(f64, u32)>>(first) = None;
         } else {
-            memory::put(ctx, first, (start.time, start.clicks));
+            *cx.core.memory.shown::<Option<(f64, u32)>>(first) = Some((start.time, start.clicks));
         }
     }
 
