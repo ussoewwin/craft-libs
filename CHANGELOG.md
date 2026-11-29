@@ -9,7 +9,7 @@ All crates share the workspace version. See [the versioning policy](docs/version
 ### 2026-11-29 - `main` at `07a8c471e`, the Units Cell on the Runtime's Memory
 
 - **Merged `storytold/craft-libs` into the fork's `main`:** `main` at `07a8c471e`, 307 commits (161 of
-  them non-merge) over `19c98d6f5`, merged as `38cd9c4d7` - 310 files, +12,961 / -4,518 lines. Two files
+  them non-merge) over `19c98d6f5`, merged as `38cd9c4d7` - 260 files, +12,742 / -1,274 lines. Two files
   conflicted. `CHANGELOG.md` keeps upstream's `Unreleased` block above the fork's releases.
 - **`color-ui`'s units cell now uses upstream's memory shape.** Upstream replaced the free
   `memory::take` / `peek_copy` / `put` calls with `cx.core.memory.shown::<T>()` keyed by `sub(id, tag)`;
