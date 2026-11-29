@@ -2,6 +2,33 @@
 
 All crates share the workspace version. See [the versioning policy](docs/versioning.md).
 
+## v1.1.3
+
+- **Release Notes:** [GitHub Release v1.1.3](https://github.com/ussoewwin/craft-libs/releases/tag/v1.1.3)
+
+### 2026-11-29 - `main` at `1abc877a4`, the Colour Types at One Home
+
+- **Merged `storytold/craft-libs` into the fork's `main`:** `main` at `1abc877a4`, 1,384 commits over
+  `075cfdc29`, merged as `c7c5e27ae` - two files conflicted (`crates/print/src/lib.rs`,
+  `crates/ui-contract/src/primitives/text_input.rs`) and both take upstream's side: upstream removed the
+  layer-3 re-export, and rewrote the printer listing around a `Clock` that checks no exit status.
+  `git rev-list --count HEAD..upstream/main` is 0 after it.
+- **The colour types have one home.** Upstream defines `COLORED_TEXT_LIMIT`, `RangeInk`, `ColorRange` and
+  `ColorRanges` in `runtime/egui/text_ink.rs`; the fork's copies in `primitives/color_ranges.rs` made two
+  distinct types with the same names, and `text_adapter.rs` handed one to the other. The duplicate file is
+  gone and `primitives` re-exports the new home's names.
+- **`color-ui`'s picker goes through the runtime.** Its units cell read context data with
+  `ctx.data_mut(..)`, `ctx.data(..)`, `get_temp` and `insert_temp`; six `contract/memory` findings. It now
+  calls `runtime::egui::memory`'s `take`, `peek_copy` and `put`, which are public for the crates above the
+  contract; the design lint reports zero findings.
+- **The printer listing keeps its checked form.** The fork's `printers_via_checked` stays, taking
+  upstream's `Clock` and returning `None` when the spooler did not answer, so a failed listing is still
+  not read as a system without printers.
+- **Measured:** `cargo check --workspace --all-targets` finishes with no error; `cargo fmt --all -- --check`
+  is clean; `cargo clippy --workspace --all-targets -- -D warnings` passes (the vendor crates' warnings
+  aside); `craft-design-lint`'s workspace trial reports zero findings; the workspace runs **20,445 passed
+  / 0 failed / 62 skipped**.
+
 ## v1.1.2
 
 - **Release Notes:** [GitHub Release v1.1.2](https://github.com/ussoewwin/craft-libs/releases/tag/v1.1.2)
