@@ -13,7 +13,6 @@ use craft_ui::contract::{
 use craft_ui::form::{Field, FieldDecimals, SliderField, SliderFieldLayout};
 use craft_ui::layout_components::Row;
 use craft_ui::primitives::{PaintShape, StrokeWidth};
-use craft_ui::runtime::egui::memory;
 use craft_ui::runtime::env::{Label, UnitKind};
 use craft_ui::runtime::memory::sub;
 use craft_ui::runtime::pointer;
