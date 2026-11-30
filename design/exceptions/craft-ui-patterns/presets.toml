@@ -1,9 +1,1 @@
 config_version = 1
-
-[[exception]]
-name = "preset-browser-host-version"
-kind = "marker"
-rule = "props/hand-setter"
-path = "crates/ui-patterns/src/patterns/presets/browser.rs"
-reason = "The host version keys the closures the host hands in for replay (tip, row items, drop rules, payloads); it is not a prop a derive could own."
-count = 1
