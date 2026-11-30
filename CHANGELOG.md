@@ -2,6 +2,34 @@
 
 All crates share the workspace version. See [the versioning policy](docs/versioning.md).
 
+## v1.1.6
+
+- **Release Notes:** [GitHub Release v1.1.6](https://github.com/ussoewwin/craft-libs/releases/tag/v1.1.6)
+
+### 2026-11-30 - `main` at `f6aeb6b15`, the Baseline Helpers Renamed and the Exception Retired
+
+- **Merged `storytold/craft-libs` into the fork's `main`:** `main` at `f6aeb6b15`, 61 commits (45 of them
+  non-merge) over `582a88f06`, merged as `a50d1e53d` - 81 files, +3,903 / -372 lines. Three files conflicted
+  (`crates/ui-contract/src/layout/label.rs`, `crates/ui-contract/src/runtime/access/scope.rs`,
+  `crates/ui-patterns/src/patterns/presets/browser.rs`) and each takes upstream's side, because every conflict
+  was upstream renaming a helper the fork had not touched.
+- **The baseline helpers take upstream's names:** `layout_memory`'s `record_baseline` and `baseline_kind` had no
+  caller after the merge, and `-D warnings` named both; the repair commit `36ec57161` deletes them, together
+  with the doc paragraph the merge had concatenated onto the older pair.
+- **The `host_version` exception retires:** upstream's `#[prop] host_version` generates the builder the fork had
+  written by hand, so the marker and its `[[exception]]` entry go (`36ec57161`), and `craft-design-lint` passes
+  28 of 28.
+- **The nightly validator keeps both halves:** upstream's `Result`-returning `configured_boundary` /
+  `required_boundary` and the fork's verbatim-path test change live in `crates/nightly/src/validate.rs`, which is
+  why that file differs from both parents.
+- **No upstream addition was lost:** the audit that lists every line upstream added and looks for it in the
+  merged tree ends at one file, `Cargo.toml`, whose 43 pin lines the fork replaces with its own revision on
+  purpose.
+- **Measured:** `cargo check --workspace --all-targets` exit 0 (483 s); `cargo fmt --all -- --check` clean;
+  `cargo clippy --workspace --all-targets -- -D warnings` exit 0; `craft-design-lint` 28/28; the workspace
+  **21,162 passed / 0 failed / 61 skipped** in 1,085 s. `git rev-list --count HEAD..upstream/main` is 0 and the
+  tree is clean.
+
 ## v1.1.5
 
 - **Release Notes:** [GitHub Release v1.1.5](https://github.com/ussoewwin/craft-libs/releases/tag/v1.1.5)
