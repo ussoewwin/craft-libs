@@ -413,7 +413,7 @@ impl KeyUse {
             // runtime holds the button down on the press and activates on the release, so one tap of Space
             // activates once. A control that does not ask leaves Space to the app, where it is the canvas's Hand
             // key (photocraft: Space over a canvas opened the File menu, whose first item the next press ran).
-            Input::Pointer => (KeepKeys::None, ActivateKeys::Enter, OwnerClass::Widget),
+            Input::Pointer => (KeepKeys::None, ActivateKeys::Both, OwnerClass::Widget),
             Input::Text => (KeepKeys::InlineArrows, ActivateKeys::Neither, OwnerClass::Text),
             Input::Editor => (KeepKeys::BlockArrows, ActivateKeys::Neither, OwnerClass::Text),
             _ => (KeepKeys::None, ActivateKeys::Neither, OwnerClass::Widget),
