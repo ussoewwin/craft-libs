@@ -1045,7 +1045,8 @@ fn press_route(ctx: &Context, os: Os, rec: &StopRec, press: &Press, driven: Opti
         // key.
         // Space activates a stop that asks for it, as a button does, whether it names Space there
         // (`space_activates`) or among its activation keys (`ActivateKeys::Space`/`Both`).
-        None if press.key == Key::Space && plain && (stop.keys.space_activates || stop.keys.activate.space()) => PressRoute::Activate,
+        None if press.key == Key::Space && plain && stop.keys.space_activates => PressRoute::Space,
+        None if press.key == Key::Space && plain && stop.keys.activate.space() => PressRoute::Activate,
         None if press.key == Key::Tab && plain && stop.keys.keep == focus::KeepKeys::Tab => PressRoute::Intent(Intent::Tab),
         // A document canvas's editor reads Shift+Tab itself (a word processor's outdent, the previous slot of an
         // equation). No other stop that keeps Tab gets it as an intent.
