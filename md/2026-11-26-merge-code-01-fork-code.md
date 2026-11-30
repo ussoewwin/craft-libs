@@ -729,3 +729,7 @@ when the pass carries the release). The input hook no longer defers a Space pres
 (`crates/ui-contract/src/runtime/keys/input.rs`), so a tap reaches the stop once and nothing waits
 behind the pair.
 
+> Paths updated 2026-12-01, against the tree after v1.4.9. The paths above are the ones this
+> document was written against; what the tree holds now:
+> - `design/exceptions/craft-draw/bezier.toml` -> no such file: upstream removed the site and its exception
+> - `design/exceptions/craft-menu/mac.toml` -> no such file: upstream removed the site and its exception

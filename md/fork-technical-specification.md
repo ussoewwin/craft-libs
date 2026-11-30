@@ -413,3 +413,8 @@ references follow it.
   `hevc_decode::conformance::bframes`, `draft_mode_changes_only_flagged_non_reference_pictures`) fail
   identically on the tree from before this round's changes, and the release gate runs the default
   features.
+
+> Paths updated 2026-12-01, against the tree after v1.4.9. The paths above are the ones this
+> document was written against; what the tree holds now:
+> - `design/exceptions/craft-draw/bezier.toml` -> no such file: upstream removed the site and its exception
+> - `design/exceptions/craft-menu/mac.toml` -> no such file: upstream removed the site and its exception

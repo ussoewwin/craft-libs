@@ -465,3 +465,6 @@
 - The whole workspace suite on that commit is `18,724` tests with the one upstream failure above;
   every other test passes.
 
+> Paths updated 2026-12-01, against the tree after v1.4.9. The paths above are the ones this
+> document was written against; what the tree holds now:
+> - `design/exceptions/craft-menu/mac.toml` -> no such file: upstream removed the site and its exception
