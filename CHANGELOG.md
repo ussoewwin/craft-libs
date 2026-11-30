@@ -2,6 +2,36 @@
 
 All crates share the workspace version. See [the versioning policy](docs/versioning.md).
 
+## v1.1.5
+
+- **Release Notes:** [GitHub Release v1.1.5](https://github.com/ussoewwin/craft-libs/releases/tag/v1.1.5)
+
+### 2026-11-30 - `main` at `582a88f06`, the Layer Map Honoured and the Windows Fixture Fixed
+
+- **Merged `storytold/craft-libs` into the fork's `main`:** `main` at `582a88f06`, 485 commits (246 of them
+  non-merge) over `07a8c471e`, merged as `2418f0237` - 325 files, +28,946 / -2,804 lines. One file
+  conflicted (`crates/ui-panels/src/rails/flyout.rs`) and keeps both sides: `Input` beside `Sizing`.
+- **The layer map is honoured.** Upstream `afd18d148` calls `crate::layout::record_baseline` from
+  `runtime::access::scope`, which is layer 2 calling layer 4, and registers no exception; the record now
+  lives in `runtime::layout_memory` and `layout::label` forwards to it, so `layer/import` names nothing.
+- **A Windows fixture can build the path it checks.** `craft-nightly`'s `TempDir` canonicalises the temp
+  directory, and a verbatim `\\?\` path drops its `..` segments, so the rejection trial could not express one;
+  the fixture strips the prefix and the validator is untouched.
+- **Four range loops are iterators.** `raster3d` (new in this range) failed `-D warnings` on
+  `needless_range_loop` in its shipped file and its reference copy; the arithmetic is the same expression.
+- **The props rule has its exception pair.** `PresetBrowser::host_version` stores one field, so the line
+  carries a `// design: allow[props/hand-setter]` marker and the crate's exception file one `[[exception]]`
+  entry with `count = 1`.
+- **The fork's font work is carried.** The kana sample, the `ja` interface rule, the CJK class markers and the
+  empty-CharString test sit on upstream's newer picker API, where `shown_name` takes the localized-name slice.
+- **Space activates on the release.** On upstream's rewritten key strip, a bare Space release reaches the stop
+  its press held (even when the focus moved between them), a repeat neither creates nor replaces a hold, and the
+  rail's flyout button answers Space with its command.
+- **Measured:** `cargo check --workspace --all-targets` finishes with 0 errors (5 m 17 s, no repair for the
+  merge itself); `cargo fmt --all -- --check` clean; `cargo clippy --workspace --all-targets -- -D warnings`
+  exit 0 (119 s); `craft-design-lint` 28/28; the fork's own crates 3,691 passed; the workspace **21,122 passed
+  / 0 failed / 61 skipped** in 1,083 s. `git rev-list --count HEAD..upstream/main` is 0 and the tree is clean.
+
 ## v1.1.4
 
 - **Release Notes:** [GitHub Release v1.1.4](https://github.com/ussoewwin/craft-libs/releases/tag/v1.1.4)
