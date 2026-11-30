@@ -278,11 +278,11 @@ fn f32_corner(a: Corner, b: Corner, da: f32, db: f32) -> Corner {
     let (p, q) = if from_b { (b, a) } else { (a, b) };
     let mut c = [0.0; 4];
     let mut w = [0.0; 3];
-    for k in 0..4 {
-        c[k] = p.0[k] + (q.0[k] - p.0[k]) * t;
+    for (k, slot) in c.iter_mut().enumerate() {
+        *slot = p.0[k] + (q.0[k] - p.0[k]) * t;
     }
-    for k in 0..3 {
-        w[k] = p.1[k] + (q.1[k] - p.1[k]) * t;
+    for (k, slot) in w.iter_mut().enumerate() {
+        *slot = p.1[k] + (q.1[k] - p.1[k]) * t;
     }
     (c, w)
 }
@@ -712,9 +712,9 @@ impl Band<'_> {
         let base = t.tri as usize * 3;
         // The weights over the original vertices, as `frag` computes them.
         let mut wv = [0.0f32; 3];
-        for c in 0..3 {
-            for k in 0..3 {
-                wv[k] += l[c] * t.w[c][k];
+        for (c, weight) in l.iter().enumerate() {
+            for (k, slot) in wv.iter_mut().enumerate() {
+                *slot += weight * t.w[c][k];
             }
         }
         let interpolation: [[(f64, f64); 3]; 3] =
