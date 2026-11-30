@@ -10,7 +10,6 @@ use crate::list::ThumbAspect;
 use crate::primitives::{HAlign, IconSpec, PaintShape, Wrap};
 use crate::runtime::commands::{CommandRef, ResolvedCommand};
 use crate::runtime::env::Label;
-use crate::runtime::focus::KeyUse;
 use crate::style::{ComponentStyle, DataColor, FocusLook, IconLook, Ink, StyleColor, StyleCx, SurfaceLook, TextLook, TypeRole};
 use craft_behavior::{Insets, Metrics, PartKey, PointerButton, PressPhase, Proposal, Sense};
 use craft_host::target::Os;
@@ -319,9 +318,6 @@ pub(super) fn side_menu_ink(cx: &StyleCx<'_>) -> (craft_theme::Stateful<StyleCol
 
 impl Component for Button<'_> {
     const ROLE: Role = Role::BUTTON;
-    /// Space presses it as a click does: the runtime holds the press until the key comes up and activates on the
-    /// release, so one tap runs the button once.
-    const KEYS: KeyUse = KeyUse::of(crate::contract::Input::Pointer).with_space_activation();
     const OVERLAYS: bool = false;
     type Style = ButtonStyle;
     type Output = ButtonOutput;

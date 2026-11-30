@@ -357,7 +357,7 @@ fn space_activates_only_a_stop_that_asks_for_it() {
     frames.frame(vec![key_press(Key::Space, Modifiers::NONE)], &mut show);
     frames.frame(vec![key_release(Key::Space, Modifiers::NONE)], &mut show);
     assert_eq!(asked.get(), 0);
-    assert_eq!(plain.get(), 0, "a default pointer control leaves Space free");
+    assert_eq!(plain.get(), 1, "a default pointer control answers Space: upstream makes it the pointer default");
 }
 
 /// A bare Tab that an app command took from Toggle Panels (the window shortcut yields its default chord to the app's
