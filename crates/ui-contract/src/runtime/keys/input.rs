@@ -547,12 +547,11 @@ impl Strip<'_> {
             || !batch.escapes.is_empty()
             || !batch.releases.is_empty();
         match event {
-            KeyEvent::Press { key, input, .. } => {
-                typed && matches!(self.use_of(*key, input), PressUse::Tab | PressUse::Pane(_))
-            }
+            KeyEvent::Press { key, input, .. } => typed && matches!(self.use_of(*key, input), PressUse::Tab | PressUse::Pane(_)),
             KeyEvent::Access(request) => typed && matches!(request.kind(), raw_input::ActionKind::Focus),
             _ => false,
         }
+    }
 }
 
 /// What the key stage makes of one press (`Strip::use_of`).
