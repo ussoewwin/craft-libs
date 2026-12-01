@@ -142,6 +142,9 @@ pub(crate) struct Record {
     hidden: bool,
     /// The buttons that are down as the viewport's events left the input hook.
     buttons_down: Vec<egui::PointerButton>,
+    /// The buttons the OS reported down since the last button event of the input: only a button it reported can be
+    /// lost between passes, so a press that came from injected or test input is never released behind the app's back.
+    os_reported: HeldButtons,
     /// Whether the user can resize the window; unknown for a window not opened by `show_viewport`.
     resizable: Option<bool>,
     /// Whether the window was opened hidden and its first pass has not run yet.
@@ -361,6 +364,7 @@ pub(crate) fn input_hook(ctx: &Context, input: &mut RawInput) -> bool {
         input.events.iter().any(|event| matches!(event, egui::Event::PointerButton { button: egui::PointerButton::Primary, pressed: false, .. }));
     let no_button_event = !input.events.iter().any(|event| matches!(event, egui::Event::PointerButton { .. }));
     let (buttons, command, tracked) = shared(ctx, |shared| (shared.system_buttons, shared.system_command, shared.tracked_move));
+    let os_held = buttons.unwrap_or(HeldButtons::NONE);
     let primary_held = buttons.is_some_and(|held| held.contains(HeldButtons::PRIMARY));
     if tracked.is_some()
         && let Some(command) = command
@@ -371,8 +375,12 @@ pub(crate) fn input_hook(ctx: &Context, input: &mut RawInput) -> bool {
     }
     let lost: Vec<egui::PointerButton> = match buttons {
         Some(held) if no_button_event => {
-            let down = PerViewport::<Record>::with(ctx, viewport, |record| record.buttons_down.clone());
-            down.into_iter().filter(|button| !held.contains(held_of(*button)) && !injected::held_button(ctx, viewport, *button)).collect()
+            let (down, reported) = PerViewport::<Record>::with(ctx, viewport, |record| (record.buttons_down.clone(), record.os_reported));
+            down.into_iter()
+                .filter(|button| {
+                    reported.contains(held_of(*button)) && !held.contains(held_of(*button)) && !injected::held_button(ctx, viewport, *button)
+                })
+                .collect()
         }
         _ => Vec::new(),
     };
@@ -405,6 +413,11 @@ pub(crate) fn input_hook(ctx: &Context, input: &mut RawInput) -> bool {
         }
         if release {
             raw_input::push_release(input, primary, record.last_pos.unwrap_or(Pos2::ZERO));
+        }
+        if no_button_event {
+            record.os_reported.insert(os_held);
+        } else {
+            record.os_reported = os_held;
         }
         raw_input::follow_buttons(&input.events, &mut record.buttons_down, &mut record.last_pos);
         (release || !lost.is_empty(), handed_off)
