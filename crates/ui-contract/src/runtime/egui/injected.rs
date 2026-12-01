@@ -5,10 +5,12 @@
 //! the next frame, so a move, a press, a release and a key's down and up land on separate passes as real input
 //! does, and pass through the same input stages. A step stays in flight until a pass of its viewport has run. The
 //! target changes when the focus changed since a step whose pass has not run was injected, and when the application
-//! withdraws the viewport's input because its document or layout changed (`withdraw`). A change withdraws only what it
+//! withdraws the viewport's input because its document or layout changed (`withdraw`). A change withdraws what it
 //! makes stale: a request aimed at a screen point (a pointer move, button, wheel or file drop), whose point now means
-//! another place, and a node action whose node is gone. Keys, text and input-method steps go to the focus current when
-//! they run, as a user's next key does, and a node action to its node. Screen points are egui points.
+//! another place, and a node action whose node is gone. A withdrawal also drops the steps that type into the focus (a
+//! key, text, a paste, an input-method event), since what they would type into is another document's. A node action
+//! goes to its node, and a step that does not type goes to the focus current when it runs, as a user's next key does,
+//! unless the input was withdrawn. Screen points are egui points.
 //!
 //! A pointer step can carry the pen's reading ([`InjectedPointer`]): its pass reads it in place of the tablet's
 //! (`pen`), so its moves and its press pair with it as with a tablet reading. A held key with no key event
@@ -171,9 +173,7 @@ impl Step {
     /// Whether the step types into the focus: a key, text, a paste or an IME event. An input the application
     /// withdrew drops it with the rest, since the document it would type into is another one.
     fn types(&self) -> bool {
-        self.events
-            .iter()
-            .any(|event| matches!(event, Event::Key { .. } | Event::Text(_) | Event::Paste(_) | Event::Ime(_)))
+        self.events.iter().any(|event| matches!(event, Event::Key { .. } | Event::Text(_) | Event::Paste(_) | Event::Ime(_)))
     }
 
     /// How a failure names the node the step addresses, when `tree` no longer has it. With no tree kept the node

@@ -1477,6 +1477,46 @@ fn a_withdrawal_drops_every_step_queued_before_it_runs() {
 
 /// Injected input with a NaN or infinite point queues nothing, as a window never reports one, and a release at such a
 /// point still lets the held button go.
+/// A withdrawal drops a step that types whatever the kind: text, an input method's commit, its preedit. Each is
+/// queued, withdrawn before any pass runs, and must never reach the input; each counts as withdrawn, and the lane
+/// ends idle.
+#[trial]
+fn a_withdrawal_drops_text_and_input_method_steps_before_they_run() {
+    for kind in 0..3 {
+        let windows = Windows::new();
+        let host = WindowHost::of(&windows.ctx);
+        let text = Cell::new(String::new());
+        let ime = Cell::new(0usize);
+        let frame = || {
+            windows.frame(vec![], vec![], |ui| {
+                ui.ctx().input(|input| {
+                    for event in &input.events {
+                        match event {
+                            egui::Event::Text(t) => text.set(format!("{}{t}", text.take())),
+                            egui::Event::Ime(_) => ime.set(ime.get() + 1),
+                            _ => {}
+                        }
+                    }
+                });
+            });
+        };
+        frame();
+        match kind {
+            0 => host.inject_text(ViewportId::ROOT, "abc"),
+            1 => host.inject_ime(ViewportId::ROOT, egui::ImeEvent::Commit("abc".to_owned())),
+            _ => host.inject_ime(ViewportId::ROOT, egui::ImeEvent::Preedit { text: "ab".to_owned(), active_range_chars: None }),
+        }
+        host.withdraw_injected(ViewportId::ROOT);
+        for _ in 0..8 {
+            frame();
+        }
+        assert_eq!(text.take(), "", "case {kind}: no text reached the input");
+        assert_eq!(ime.get(), 0, "case {kind}: no input method event reached the input");
+        assert!(host.take_injected_withdrawn(), "case {kind}: the dropped step counts as withdrawn");
+        assert!(host.injected_idle(), "case {kind}: the lane is idle");
+    }
+}
+
 #[trial]
 fn non_finite_injected_points_queue_nothing_and_a_release_there_lets_go() {
     use craft_ui::runtime::windows::InjectedPointer;
