@@ -2,6 +2,24 @@
 
 All crates share the workspace version. See [the versioning policy](docs/versioning.md).
 
+## v1.1.7
+
+- **Release Notes:** [GitHub Release v1.1.7](https://github.com/ussoewwin/craft-libs/releases/tag/v1.1.7)
+
+### 2026-12-01 - `main` at `a83c3b4e3`, the Frame's Crossing and the Pointer's Space
+
+- **Merged `storytold/craft-libs` into the fork's `main`:** `main` at `a83c3b4e3`, 663 commits (429 of them
+  non-merge) over `f6aeb6b15`, merged as `32c35f395` - 719 files, +40,603 / -3,937 lines. Four files
+  conflicted (`crates/raster3d/src/raster.rs`, `crates/ui-contract/src/runtime/focus/policy.rs`,
+  `crates/ui-contract/src/runtime/keys/input.rs`, `crates/ui-widgets/src/buttons/button.rs`); each keeps
+  both sides: upstream's shared `crossing_f64`, the fork's two Space constructors beside `with_shift_tab_leaves`,
+  upstream's release and Access coverage with the fork's Space rule, and both imports.
+- **Fixed**: `raster3d` iterates its corner arrays instead of indexing them (`needless_range_loop`); the
+  `ends_pass` match closes where upstream's arms close.
+- **Measured**: `cargo clippy --workspace --all-targets -- -D warnings` exit 0; `cargo fmt --all -- --check`
+  clean; `craft-design-lint` 28/28; the workspace suite **21,690 passed / 0 failed / 67 skipped** in 1,070 s.
+- See [Release Notes v1.1.7](https://github.com/ussoewwin/craft-libs/releases/tag/v1.1.7) for details.
+
 ## v1.1.6
 
 - **Release Notes:** [GitHub Release v1.1.6](https://github.com/ussoewwin/craft-libs/releases/tag/v1.1.6)
