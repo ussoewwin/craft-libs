@@ -1442,10 +1442,10 @@ fn a_window_focus_loss_releases_injected_held_keys() {
 }
 
 /// A withdrawal after a step whose pass ran keeps the rest of that step's request (a key press's own release, when the
-/// press opened a dialog that changed the document), drops the click at a point queued behind it, whose point now
-/// means another place, and keeps the key queued behind that, which goes to the focus current when it runs.
+/// press opened a dialog that changed the document), and drops every step queued behind it: the click at a point,
+/// whose point now means another place, and the key behind that, which would type into the new document.
 #[trial]
-fn a_withdrawal_drops_the_point_aimed_requests_behind_the_one_whose_step_ran() {
+fn a_withdrawal_drops_every_step_queued_before_it_runs() {
     let windows = Windows::new();
     let host = WindowHost::of(&windows.ctx);
     let (a_down, b_pressed, clicked) = (Cell::new(false), Cell::new(false), Cell::new(false));
@@ -1470,7 +1470,7 @@ fn a_withdrawal_drops_the_point_aimed_requests_behind_the_one_whose_step_ran() {
     }
     assert!(!a_down.get(), "A's own release still came");
     assert!(!clicked.get(), "the click at a point behind it was dropped");
-    assert!(b_pressed.get(), "the key behind the click still ran");
+    assert!(!b_pressed.get(), "the key behind the click is dropped with the rest");
     assert!(host.take_injected_withdrawn(), "the dropped click counts as withdrawn");
     assert!(host.injected_idle());
 }

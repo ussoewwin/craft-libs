@@ -168,6 +168,14 @@ impl Step {
             || self.events.iter().any(|event| matches!(event, Event::PointerMoved(_) | Event::PointerButton { .. } | Event::MouseWheel { .. }))
     }
 
+    /// Whether the step types into the focus: a key, text, a paste or an IME event. An input the application
+    /// withdrew drops it with the rest, since the document it would type into is another one.
+    fn types(&self) -> bool {
+        self.events
+            .iter()
+            .any(|event| matches!(event, Event::Key { .. } | Event::Text(_) | Event::Paste(_) | Event::Ime(_)))
+    }
+
     /// How a failure names the node the step addresses, when `tree` no longer has it. With no tree kept the node
     /// counts as there.
     fn gone_node(&self, tree: Option<&AccessTree>) -> Option<&str> {
@@ -359,17 +367,28 @@ fn withdraw_flight(injected: &mut Injected, viewport: ViewportId, events: &mut V
 }
 
 /// Carries out a change of `viewport`'s input target before its pass `pass_nr`, which has the focus `focused`: the
-/// requests the change makes stale ([`Step::stale`]) leave the lane, and the rest stays queued. A stale step handed to
-/// the input whose pass has not run leaves `events` (the integration's preserved copy), what was held before it is
-/// held again, and the rest of its request goes with it. Once a step's pass has run, the rest of that request still
-/// runs (a click's own release, when its press opened a menu). Anything dropped counts as withdrawn; a node action
-/// dropped because its node is gone also names the node ([`take_gone`]).
-fn retarget(injected: &mut Injected, viewport: ViewportId, pass_nr: u64, focused: Option<Id>, tree: Option<&AccessTree>, events: &mut Vec<Event>) {
+/// requests the change makes stale ([`Step::stale`]) leave the lane, and the rest stays queued. A withdrawal
+/// (`withdrawn`, the application's document or layout changed) also drops the steps that type into the focus: what
+/// they would type into is another document's. A stale step handed to the input whose pass has not run leaves
+/// `events` (the integration's preserved copy), what was held before it is held again, and the rest of its request
+/// goes with it. Once a step's pass has run, the rest of that request still runs (a click's own release, when its
+/// press opened a menu). Anything dropped counts as withdrawn; a node action dropped because its node is gone also
+/// names the node ([`take_gone`]).
+fn retarget(
+    injected: &mut Injected,
+    viewport: ViewportId,
+    pass_nr: u64,
+    focused: Option<Id>,
+    tree: Option<&AccessTree>,
+    withdrawn: bool,
+    events: &mut Vec<Event>,
+) {
     let Some(lane) = injected.lanes.get_mut(&viewport) else { return };
     let mut gone = None;
     let mut stale: Vec<u64> = Vec::new();
+    let drops = |step: &Step| step.stale(tree) || (withdrawn && step.types());
     let unrun = lane.flight.as_ref().is_some_and(|flight| flight.pass >= pass_nr);
-    if unrun && let Some(flight) = lane.flight.take_if(|flight| flight.step.stale(tree)) {
+    if unrun && let Some(flight) = lane.flight.take_if(|flight| drops(&flight.step)) {
         gone = flight.step.gone_node(tree).map(str::to_owned);
         remove_event_run(events, &flight.step.events);
         injected.held.insert(viewport, flight.before);
@@ -380,7 +399,7 @@ fn retarget(injected: &mut Injected, viewport: ViewportId, pass_nr: u64, focused
     }
     let running = lane.running.filter(|request| !stale.contains(request));
     for step in &lane.queue {
-        if Some(step.request) != running && !stale.contains(&step.request) && step.stale(tree) {
+        if Some(step.request) != running && !stale.contains(&step.request) && drops(step) {
             gone = gone.or_else(|| step.gone_node(tree).map(str::to_owned));
             stale.push(step.request);
         }
@@ -434,10 +453,11 @@ pub(crate) fn input_hook(ctx: &Context, input: &mut egui::RawInput) -> bool {
             return false;
         }
         if injected.lanes.get(&viewport).is_some_and(retargets) {
+            let withdrawn = injected.lanes.get(&viewport).is_some_and(|lane| lane.withdrawn);
             if let Some(lane) = injected.lanes.get_mut(&viewport) {
                 lane.withdrawn = false;
             }
-            retarget(injected, viewport, pass_nr, focused, tree.as_ref(), &mut input.events);
+            retarget(injected, viewport, pass_nr, focused, tree.as_ref(), withdrawn, &mut input.events);
         }
         let Some(lane) = injected.lanes.get_mut(&viewport) else { return false };
         if let Some(flight) = &mut lane.flight {
@@ -832,12 +852,13 @@ pub(crate) fn pen(ctx: &Context) -> Option<PointerSample> {
     with_running(ctx, |step| step.and_then(|step| step.pen))
 }
 
-/// Withdraws the stale injected input of `viewport`: the application's document or layout changed. The keys held with
-/// no event end at once. The viewport's next input hook carries out the rest ([`retarget`]): the requests aimed at a
-/// point and the node actions whose node is gone leave the lane, and keys, text and the other node actions stay; after
-/// a step whose pass has run, the rest of that step's request still runs (a key press's own release, when the press
-/// opened a dialog). Anything dropped counts as withdrawn ([`take_withdrawn`]). The application withdraws from its raw
-/// input hook, which runs right before the framework's, so every request queued before that hook is judged with the
+/// Withdraws the stale injected input of `viewport`: the application's document or layout changed. The keys held
+/// with no event end at once. The viewport's next input hook carries out the rest ([`retarget`]): the requests aimed
+/// at a point, the node actions whose node is gone, and the steps that would type into the focus leave the lane; the
+/// other node actions stay, since their meaning does not follow the document. After a step whose pass has run, the
+/// rest of that step's request still runs (a key press's own release, when the press opened a dialog). Anything
+/// dropped counts as withdrawn ([`take_withdrawn`]). The application withdraws from its raw input hook, which runs
+/// right before the framework's, so every request queued before that hook is judged with the rest.
 /// rest.
 pub(crate) fn withdraw(ctx: &Context, viewport: ViewportId) {
     Service::<Injected>::run(ctx, |injected| {

@@ -431,20 +431,24 @@ fn a_click_at_a_point_is_withdrawn_when_its_target_changes() {
     }
 }
 
-/// A key handed to the input whose pass has not run stays when the focus moved or the application withdrew its input:
-/// it goes to the focus current when it runs, as a user's next key does, and its waiter is answered with success.
+/// A key handed to the input whose pass has not run: a focus move leaves it in the input, and it goes to the focus
+/// current when it runs, as a user's next key does; an application withdrawal drops it with the rest, so a key
+/// aimed at the old document never types into the new one.
 #[trial]
-fn a_key_goes_to_the_focus_current_when_it_runs() {
+fn a_key_goes_to_the_focus_current_when_it_runs_unless_the_input_is_withdrawn() {
     use craft_automation::control::{ControlChannel, ControlRequest, Reply};
+    use craft_automation::synthetic::TARGET_CHANGED;
     use craft_ui::runtime::egui::injected::move_focus_without_pass;
 
     let (_transport, requests) = std::sync::mpsc::channel();
     let mut channel = ControlChannel::new(requests);
     let mut rig = Rig::new();
     let (host, ctx) = (rig.host(), rig.fx.ctx().clone());
-    let changes: [&dyn Fn(); 2] =
-        [&|| move_focus_without_pass(&ctx, ViewportId::ROOT, egui::Id::unique("elsewhere")), &|| host.withdraw_injected(ViewportId::ROOT)];
-    for change in changes {
+    let changes: [(&dyn Fn(), bool); 2] = [
+        (&|| move_focus_without_pass(&ctx, ViewportId::ROOT, egui::Id::unique("elsewhere")), true),
+        (&|| host.withdraw_injected(ViewportId::ROOT), false),
+    ];
+    for (change, keeps) in changes {
         input_method("ui.key", &json!({"key": "A"}), &host, ViewportId::ROOT, &map).expect("a method").expect("valid");
         let (req, reply) = ControlRequest::new("ui.key", json!({"key": "A"}));
         channel.settle(req, Reply::AfterInput, None, 0.0);
@@ -462,9 +466,15 @@ fn a_key_goes_to_the_focus_current_when_it_runs() {
                 .filter(|event| matches!(event, Event::Key { key: Key::A, pressed: p, .. } if *p == pressed))
                 .count()
         };
-        assert_eq!((keys(true), keys(false)), (1, 1), "the press ran once and its release came");
-        assert_eq!(answer["ok"], true, "{answer}");
-        assert!(passes.last().is_some_and(|pass| !pass.any_key_down), "no key stays down");
+        if keeps {
+            assert_eq!((keys(true), keys(false)), (1, 1), "the press ran once and its release came");
+            assert_eq!(answer["ok"], true, "{answer}");
+            assert!(passes.last().is_some_and(|pass| !pass.any_key_down), "no key stays down");
+        } else {
+            assert_eq!((keys(true), keys(false)), (0, 0), "the withdrawn key never ran");
+            assert!(answer["error"].as_str().is_some_and(|error| error.contains(TARGET_CHANGED)), "{answer}");
+            assert!(host.injected_idle());
+        }
     }
 }
 
