@@ -2,6 +2,32 @@
 
 All crates share the workspace version. See [the versioning policy](docs/versioning.md).
 
+## v1.1.9
+
+- **Release Notes:** [GitHub Release v1.1.9](https://github.com/ussoewwin/craft-libs/releases/tag/v1.1.9)
+
+### 2026-12-01 - Upstream Main, Merged, and the Rule Where a Reader Starts
+
+- **Changed**: **the tree is upstream main at 2026-12-01.** 116 upstream commits in one merge (`2bd9ac3b01`,
+  behind 0, no conflicts) bring the contract compiling once per value type, hosted dialogs that keep their own
+  ids, bounds that hide a control behind a modal, Space as the pointer default, BVH hits at extreme scales,
+  rasteriser ceilings that reject an overflowing fit radius, and print panes bounded to the dialog width and
+  mirrored for right-to-left interfaces. 130 files, +6,374 / -1,034; the full count in the release notes.
+- **Fixed**: **the module doc of `runtime::egui::injected` stated the withdrawal rule v1.1.8 replaced.** It still
+  said keys, text and input-method steps go to the focus current when they run. The header now states the rule the
+  code implements: a withdrawal also drops the steps that type into the focus, since what they would type into is
+  another document's.
+- **Added**: **a trial for a withdrawn step that types, whatever the kind.**
+  `a_withdrawal_drops_text_and_input_method_steps_before_they_run` queues a text step, an IME commit and an IME
+  preedit, withdraws before any pass runs, and asserts that none reached the input, that each counts as withdrawn
+  and that the lane ends idle. With the `drops` clause removed the trial fails on the text case; restored, it
+  passes. `Paste` stays in the predicate but cannot be queued through the injection API, and the trial says so.
+- **Measured**: `cargo nextest run --workspace --no-fail-fast` **21,789 passed / 0 failed / 67 skipped**
+  (1,731.167 s); the twelve-crate fork set **3,902 passed / 0 failed**; the injected-input pack **837 passed /
+  0 failed**; the public declarations compared across `v1.1.7`, the fix's parent, the fix and `HEAD` **41,636 at
+  each, 0 differences**.
+- See [Release Notes v1.1.9](https://github.com/ussoewwin/craft-libs/releases/tag/v1.1.9) for details.
+
 ## v1.1.8
 
 - **Release Notes:** [GitHub Release v1.1.8](https://github.com/ussoewwin/craft-libs/releases/tag/v1.1.8)
