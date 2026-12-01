@@ -2,6 +2,24 @@
 
 All crates share the workspace version. See [the versioning policy](docs/versioning.md).
 
+## v1.1.8
+
+- **Release Notes:** [GitHub Release v1.1.8](https://github.com/ussoewwin/craft-libs/releases/tag/v1.1.8)
+
+### 2026-12-01 - the Withdrawal Drops What It Would Have Typed
+
+- **Fixed**: **a withdrawn input dropped nothing when only keys waited.** `injected::withdraw` marked the lane,
+  and `retarget` cleared the mark before judging the lane: a key is not aimed at a point and its node is not
+  gone, so no step counted as stale, nothing became `withdrawn`, and the `AfterInput` waiter was never
+  answered while the key stayed in flight. The withdrawal now also drops the steps that type into the focus
+  (`Step::types`: a key, text, a paste or an IME event), since what they would type into is another document.
+  A focus move still leaves a key in the input, as before, and a label-addressed click still survives a
+  withdrawal.
+- **Measured**: `cargo nextest run -p craft-ui-contract -p craft-automation --features
+  craft-automation/screen-testing` **836 passed / 0 failed**; `photocraft`'s workspace suite against this
+  commit **17,038 passed / 0 failed / 96 skipped** (1,519.445 s).
+- See [Release Notes v1.1.8](https://github.com/ussoewwin/craft-libs/releases/tag/v1.1.8) for details.
+
 ## v1.1.7
 
 - **Release Notes:** [GitHub Release v1.1.7](https://github.com/ussoewwin/craft-libs/releases/tag/v1.1.7)
