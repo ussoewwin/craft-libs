@@ -1,3 +1,15 @@
+## v1.2.1
+
+- **Release Notes:** [GitHub Release v1.2.1](https://github.com/ussoewwin/craft-libs/releases/tag/v1.2.1)
+
+### 2026-12-03 - Upstream Main Merged and Lint/Clippy Aligned (`be415e6985..77ade517ec`)
+
+- **Changed**: **upstream main is merged at behind 0 (`7befdcb26f`).** 444 upstream commits (283 non-merge; 319 files changed, +26,321 / -1,532 lines) bring Lab-PCS trilinear destination CLUT interpolation and the 49-point Coated FOGRA39 BToA tables (`ab87db1a15`), `KeySlots::count_pass`, `TextTabLook::Accent`, `SlidingUnderline`/`UnderlineFrame`, exact HDR float RGB channel preservation (`panel.rs`), and the `egui` `861d60a65c50` / `winit` `0dfcec0eb62f` updates.
+- **Merged**: **`crates/ui-contract/src/runtime/keys/input.rs` keeps both sides.** Upstream's `ends_pass(ctx, viewport, ...)` and `(batch, visible, later, split)` return tuple stay intact alongside the fork's `space_releases` sweep and `batch.space_release_pending` Space-activation path; 15 kept files differ from both parents (`dropped_upstream=0`, `lost_fork=0`).
+- **Fixed**: **`craft-design-lint` and Rust 1.99 clippy on the merged tree (`466d69537f`).** Added `UnderlineFrame` to `CLOSED` in `crates/design-lint/src/workspace.rs`, annotated the two HDR float RGB component value assertions in `crates/color-ui/src/ui/panel.rs` with `// design: allow[test/literal-size]`, and updated Windows `decode_path` in `crates/media-catalog/src/files.rs` from `chunks_exact(2)` to `as_chunks::<2>()`.
+- **Measured**: `cargo nextest run --workspace --all-features --no-fail-fast --test-threads 4` **22,340 passed / 0 failed / 62 skipped** (`1,940.783s`); 14-crate fork pack **4,632 passed / 0 failed / 0 skipped** + `craft-pages --features screen-testing --lib` **129 passed / 0 failed**; `craft-design-lint --all-targets` **28 passed / 0 failed**; `cargo clippy --workspace --all-targets -- -D warnings` exit 0.
+- See [Release Notes v1.2.1](https://github.com/ussoewwin/craft-libs/releases/tag/v1.2.1) for details.
+
 ## v1.2.0
 
 - **Release Notes:** [GitHub Release v1.2.0](https://github.com/ussoewwin/craft-libs/releases/tag/v1.2.0)
