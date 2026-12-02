@@ -176,7 +176,7 @@ On a machine with no physical button down, `buttons_held()` answers an empty set
 
 ## What these numbers do not prove
 
-The trials run on Windows with a synthetic pointer; they do not exercise a physical mouse whose OS button report lags the event. A GPU process aborted at exit can leave a later binary's trials unrun under parallel load.
+The trials run on Windows with a synthetic pointer; they do not exercise a physical mouse whose OS button report lags the event. A GPU process aborted at exit can leave a later binary's trials unrun under parallel load; the fork's twelve crates and this workspace contain no GPU binaries.
 
 ## Re-derive
 
