@@ -1,3 +1,11 @@
+## v1.2.0
+
+- **Release Notes:** [GitHub Release v1.2.0](https://github.com/ussoewwin/craft-libs/releases/tag/v1.2.0)
+
+### 2026-12-02 - Button Release Comes From the OS Report
+
+- **Fixed**: **a press delivered through the application's input is no longer released between passes.** The OS button report now gates the lost-button recovery, so a drag started by injected or harness input stays down while the pointer moves.
+- **Checked**: **21,789 workspace trials passed**, with the fork's twelve crates at 3,902 passed and the undecorated-window resize trial passing.
 # Changelog
 
 All crates share the workspace version. See [the versioning policy](docs/versioning.md).
