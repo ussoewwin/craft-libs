@@ -1194,6 +1194,9 @@ fn an_armed_answer_waits_until_its_prompt_was_seen() {
     assert_eq!(closed.get(), Some(CloseReason::Activated), "after the delay the answer takes the click");
 }
 
+/// Default overlay size of the resizable dialog whose side buttons should stay in a column.
+const SIZED_DIALOG_ROOM: Vec2 = Vec2::new(700.0, 400.0);
+
 /// photocraft#18850: a resizable dialog with a default size, shown by an app whose panels already took the window's
 /// height (its flow has no room left), stands its side buttons in one column in a window tall enough for them. Its
 /// measuring run took the room from that flow, 0 high, and stood the buttons in a row.
@@ -1203,13 +1206,14 @@ fn a_sized_dialog_shown_after_the_apps_panels_keeps_its_side_buttons_in_a_column
     let shown = std::rc::Rc::clone(&open);
     let mut fixture = Fixture::new(move |ui| {
         // The app's panels take the whole height first.
+        // design: allow[contract/allocate](the trial fills the flow before opening the dialog to reproduce photocraft#18850)
         ui.allocate_space(Vec2::new(ui.available_width(), ui.available_height()));
         let mut now = shown.get();
         if now {
             Dialog::new("Options")
                 .opened(Bind::bound(&mut now))
                 .resizable(true)
-                .overlay(|overlay| overlay.size(Vec2::new(700.0, 400.0)))
+                .overlay(|overlay| overlay.size(SIZED_DIALOG_ROOM))
                 .button_place(ButtonPlace::Side)
                 .buttons([
                     FooterButton::new("OK", DialogRole::Accept),
