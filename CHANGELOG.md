@@ -1,3 +1,15 @@
+## v1.2.2
+
+- **Release Notes:** [GitHub Release v1.2.2](https://github.com/ussoewwin/craft-libs/releases/tag/v1.2.2)
+
+### 2026-12-03 - Upstream Main Merged and Dialog Trial Design-Lint Aligned (`dbcdfc8354..e579081870`)
+
+- **Changed**: **upstream main is merged at behind 0 (`4787447762`).** 9 upstream commits (7 non-merge; 4 files changed, +138 / -10 lines) keep wrapped check-box row labels whole across resizes (`photocraft#18833`) and measure sized dialog overlays in their placement rect rather than the opener's exhausted flow (`photocraft#18850`).
+- **Merged**: **clean merge with zero conflicts and zero dual-modified kept files.** All 4 upstream-changed files (`crates/ui-contract/src/contract/body/size.rs`, `crates/ui-contract/src/contract/label/place.rs`, `crates/ui-panels/src/dialog/trials.rs`, `crates/ui-widgets/tests/it/label/after_wrap.rs`) integrated cleanly on top of `v1.2.1`.
+- **Fixed**: **`craft-design-lint` on the new sized-dialog trial (`e35a156926`).** Extracted `const SIZED_DIALOG_ROOM: Vec2 = Vec2::new(700.0, 400.0);`, annotated the intentional full-flow allocation with `// design: allow[contract/allocate](...)`, and added the matching `sized-dialog-trial-panels-room` (`count = 1`) exception entry in `design/exceptions/craft-ui-panels/dialog.toml`.
+- **Measured**: `cargo nextest run --workspace --all-features --no-fail-fast --test-threads 4` **22,355 passed (5 slow) / 0 failed / 62 skipped** (`1,928.12s`); 14-crate fork pack **4,635 passed / 0 failed / 0 skipped** + `craft-pages --features screen-testing --lib` **129 passed / 0 failed** (`562.40s`); `craft-design-lint --all-targets` **28 passed / 0 failed** (`85.64s`); `cargo clippy --workspace --all-targets -- -D warnings` exit 0 (`73.97s`).
+- See [Release Notes v1.2.2](https://github.com/ussoewwin/craft-libs/releases/tag/v1.2.2) for details.
+
 ## v1.2.1
 
 - **Release Notes:** [GitHub Release v1.2.1](https://github.com/ussoewwin/craft-libs/releases/tag/v1.2.1)
