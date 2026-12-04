@@ -42,11 +42,11 @@ pub(crate) fn encode_path(path: &Path) -> Vec<u8> {
 #[cfg(windows)]
 pub(crate) fn decode_path(bytes: Vec<u8>) -> Result<PathBuf> {
     use std::os::windows::ffi::OsStringExt;
-    let (chunks, remainder) = bytes.as_chunks::<2>();
-    if !remainder.is_empty() {
+    let (pairs, rest) = bytes.as_chunks::<2>();
+    if !rest.is_empty() {
         return Err(crate::Error::Invalid("invalid catalog path encoding".into()));
     }
-    let wide: Vec<_> = chunks.iter().map(|&p| u16::from_le_bytes(p)).collect();
+    let wide: Vec<_> = pairs.iter().map(|p| u16::from_le_bytes(*p)).collect();
     Ok(std::ffi::OsString::from_wide(&wide).into())
 }
 
