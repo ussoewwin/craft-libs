@@ -1,9 +1,1 @@
 config_version = 1
-
-[[exception]]
-name = "sized-dialog-trial-panels-room"
-kind = "marker"
-rule = "contract/allocate"
-path = "crates/ui-panels/src/dialog/trials.rs"
-reason = "The trial fills the flow with the app's panels before opening the dialog to reproduce photocraft#18850."
-count = 1
