@@ -249,6 +249,7 @@ impl MissingPackBar {
     }
 
     /// Draws the bar in `ui` and reports what was clicked.
+    // design: allow[contract/entry](the bar is drawn by the apps that own the missing-pack notice)
     pub fn show(self, ui: &mut Ui) -> BarResponse {
         let words = Env::of(ui).words::<LanguagePackWords>();
         let action = match (self.state, self.offer) {

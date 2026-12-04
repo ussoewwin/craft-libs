@@ -86,6 +86,10 @@ const CLOSED: &[&str] = &[
     "VariantParts",     // built or matched in craft-ui-widgets
     "ColorRange",       // built in craft-develop-model with a struct expression
     "UnderlineFrame",   // built in craft-ui-widgets and callers with a struct expression
+    "Consent",          // the language-pack consent question the apps answer
+    "BarOffer",         // what the missing-pack bar offers
+    "BarState",         // the missing-pack bar's state
+    "BarResponse",      // what the missing-pack bar reports
 ];
 
 /// Permission keys whose only allowed location is craft-ui-contract's `runtime::egui`.
