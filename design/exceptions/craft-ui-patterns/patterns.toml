@@ -15,11 +15,3 @@ rule = "contract/allocate"
 path = "crates/ui-patterns/src/patterns/dock/area.rs"
 reason = "A rail with a host footer shows its icons in a panel body: the iconic rail lays its icons out in a rect of its own, so the body claims their height and the footer sits under them."
 count = 1
-
-[[exception]]
-name = "missing-pack-bar-entry"
-kind = "marker"
-rule = "contract/entry"
-path = "crates/ui-patterns/src/patterns/language_packs.rs"
-reason = "The bar is drawn by the apps that own the missing-pack notice, not by a component of the pattern crate."
-count = 1
