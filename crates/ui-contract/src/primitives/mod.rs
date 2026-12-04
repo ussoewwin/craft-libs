@@ -38,7 +38,7 @@ mod tool;
 pub use crate::runtime::egui::text_ink::{COLORED_TEXT_LIMIT, ColorRange, ColorRanges, RangeInk};
 pub use auto_scroll_mark::AutoScrollMark;
 pub use content::{ContentPainterCx, DocRun, DocText, FaceRun};
-pub use draw::{Dashes, DataStrokeWidth, DataWidth, Draw, PaintShape, StrokeColor, StrokePlace, StrokeWidth, WellFill};
+pub use draw::{Dashes, DataStrokeWidth, DataWidth, Draw, MixedMark, PaintShape, StrokeColor, StrokePlace, StrokeWidth, WellFill};
 pub use face::FacePaint;
 pub use faces::FacesCx;
 pub use flag_mark::{FlagMark, paint_flag_mark, paint_galley_flags};
