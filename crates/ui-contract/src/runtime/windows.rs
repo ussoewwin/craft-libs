@@ -165,7 +165,6 @@ pub(crate) struct Record {
     /// The buttons that are down as the viewport's events left the input hook.
     buttons_down: Vec<egui::PointerButton>,
     synthesized_releases: Vec<egui::PointerButton>,
-    os_reported: HeldButtons,
     /// The touch contact egui turns into the pointer and its primary press, while it is down. The system's mouse
     /// button state does not show that press.
     touch: Option<egui::TouchId>,
@@ -422,7 +421,6 @@ pub(crate) fn input_hook(ctx: &Context, input: &mut RawInput) -> bool {
         input.events.iter().any(|event| matches!(event, egui::Event::PointerButton { button: egui::PointerButton::Primary, pressed: false, .. }));
     let no_button_event = !input.events.iter().any(|event| matches!(event, egui::Event::PointerButton { .. }));
     let (buttons, command, tracked) = shared(ctx, |shared| (shared.system_buttons, shared.system_command, shared.tracked_move));
-    let os_held = buttons.unwrap_or(HeldButtons::NONE);
     let primary_held = buttons.is_some_and(|held| held.contains(HeldButtons::PRIMARY));
     if tracked.is_some()
         && let Some(command) = command
@@ -438,11 +436,9 @@ pub(crate) fn input_hook(ctx: &Context, input: &mut RawInput) -> bool {
     });
     let lost: Vec<egui::PointerButton> = match buttons {
         Some(held) if no_button_event => {
-            let (down, reported) = PerViewport::<Record>::with(ctx, viewport, |record| (record.buttons_down.clone(), record.os_reported));
+            let down = PerViewport::<Record>::with(ctx, viewport, |record| record.buttons_down.clone());
             down.into_iter()
-                .filter(|button| {
-                    reported.contains(held_of(*button)) && !held.contains(held_of(*button)) && !injected::held_button(ctx, viewport, *button)
-                })
+                .filter(|button| !held.contains(held_of(*button)) && !injected::held_button(ctx, viewport, *button))
                 .filter(|button| !(touching && *button == egui::PointerButton::Primary))
                 .collect()
         }
@@ -479,11 +475,6 @@ pub(crate) fn input_hook(ctx: &Context, input: &mut RawInput) -> bool {
         if release {
             raw_input::push_release(input, primary, record.last_pos.unwrap_or(Pos2::ZERO));
             record.synthesized_releases.push(primary);
-        }
-        if no_button_event {
-            record.os_reported.insert(os_held);
-        } else {
-            record.os_reported = os_held;
         }
         raw_input::follow_buttons(&input.events, &mut record.buttons_down, &mut record.last_pos);
         // The pointer contact holds only a primary press that reached the window: a release of the press ends the
