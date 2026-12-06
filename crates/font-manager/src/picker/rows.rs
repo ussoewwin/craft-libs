@@ -623,7 +623,7 @@ fn style_sample<'a>(
     infos: &'a FamilyInfos,
     (family, shown, style): (&str, &str, &str),
     face: &'a FaceInfo,
-    text: &str,
+    text: RowText<'_>,
     size: Sample,
 ) -> FontSample<'a> {
     let text = row_text(at, catalog, infos, family, text, shown);
@@ -895,7 +895,16 @@ pub(super) fn popup<'a>(picker: &mut FontPicker<'a>, ui: &mut OverlayUi<'_>, cx:
                                     return line;
                                 }
                                 let names = (family.as_str(), shown.as_str(), style.as_str());
-                                let sample = style_sample(faces_at, catalog, &infos, names, face, sample_text, sample_size).on_white(on_white);
+                                let sample = style_sample(
+                                    faces_at,
+                                    catalog,
+                                    &infos,
+                                    names,
+                                    face,
+                                    RowText { text: sample_text, auto: sample_auto },
+                                    sample_size,
+                                )
+                                .on_white(on_white);
                                 line.cell_field(SAMPLE, sample, |_| {})
                             }
                             Slot::Family { row, open } => {
