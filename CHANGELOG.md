@@ -1,3 +1,15 @@
+## v1.2.3
+
+- **Release Notes:** [GitHub Release v1.2.3](https://github.com/ussoewwin/craft-libs/releases/tag/v1.2.3)
+
+### 2026-12-07 - Upstream Main Merged, Font-Picker & Touch-Press Aligned (`7553bf9a80..bccf5694d9`)
+
+- **Changed**: **upstream main is merged at behind 0 (`a9619090c0`).** 1,011 upstream commits (572 non-merge; 907 files changed in merge diff, +158,786 / -3,775 lines) bring SVG icon atlas packing (`#4275`), `ArtboardRules::PHOTOSHOP.move_by_label` and `ArtboardEvent::HandOff` (`#19827`), Font Picker Appearance filters and per-style samples (`rows.rs`), selective `Select::keys()` handling for `enter_submits`, `KeySlots::count_pass` updates, and upstream Windows touch-press tracking.
+- **Merged**: **all fork features stay intact across 21 dual-modified kept files and 6 resolved conflicts (`8f00aad601`).** Preserved `FontClass::classify` in `crates/font-manager/src/picker.rs`, the fork Japanese kana sample (`"あいうえお"`) and private-use filter in `crates/font-manager/src/picker/rank.rs`, `Select`'s `.with_space_activation()` alongside `enter_submits` in `crates/ui-widgets/src/pickers/select.rs`, and upstream `CHANGELOG.md` entries below fork history.
+- **Fixed**: **font style-row sample threading (`6ffe1cfb8c`) and touch-press release handling (`8f00aad601`).** Introduced `RowText { text, auto }` into `style_sample()` in `crates/font-manager/src/picker/rows.rs`, and adopted upstream `crates/ui-contract/src/runtime/windows.rs` lost-button handling (removing the stale `os_reported` filter so touch contact tests pass).
+- **Measured**: `craftlibs_design_lint` **29 passed / 0 failed** (`56.68s`); `craftlibs_fork_tests` **5,246 passed / 0 failed** + `craft-pages --features screen-testing --lib` **132 passed / 0 failed** (`491.99s`); `craftlibs_clippy` exit 0 (`288.26s`); `craftlibs_workspace_tests` **24,946 passed / 0 failed / 67 skipped** (`2,562.85s`).
+- See [Release Notes v1.2.3](https://github.com/ussoewwin/craft-libs/releases/tag/v1.2.3) for details.
+
 ## v1.2.2
 
 - **Release Notes:** [GitHub Release v1.2.2](https://github.com/ussoewwin/craft-libs/releases/tag/v1.2.2)
