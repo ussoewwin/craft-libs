@@ -77,6 +77,12 @@ See the [release notes](CHANGELOG.md) for included functionality and known limit
   model (cues with exact tick times): SubRip, WebVTT, Scenarist SCC, MacCaption MCC, EBU STL and
   TTML / IMSC1 / DFXP readers and writers, and CEA-608 / CEA-708 byte-pair coding. Carved from
   FilmCraft.
+- [`craft-asr`](crates/asr/README.md): speech recognition behind one streaming protocol
+  (`start` / `feed` / `finish` / `poll`, partial and final segments), bounded microphone audio
+  resampled to 16 kHz mono, the Whisper model manifest with size and SHA-256 verification, and a
+  consent-gated download loop. Optional `candle` feature for CPU Whisper inference. Carved from
+  DeckCraft's live subtitles; caption layout, capture devices and slide-show timing stay with the
+  app.
 - [`craft-cdr`](crates/cdr/README.md): bounded reader and writer of `.cdr` drawings: versions 1 to
   27 and `.cmx` files read into one drawing model (pages, layers, groups, shapes, fills and
   outlines), and version 15 `.cdr` files written.
@@ -346,8 +352,9 @@ See the [release notes](CHANGELOG.md) for included functionality and known limit
   glTF 2.0 / GLB, FBX and 3MF, one feature each. Readers are bounded by `Limits`, never open a file
   themselves and never panic. Carved from EffectCraft, SolidCraft, TextureCraft and MaterialCraft.
 - [`craft-mesh-ops`](crates/mesh-ops/README.md): operations on triangle meshes: smooth normals,
-  MikkTSpace tangents, welding, UV unwrapping, a UV-space G-buffer, primitives with UVs and a
-  BVH for ray casts, and an orbit camera. From TextureCraft and MaterialCraft.
+  MikkTSpace tangents, welding, UV unwrapping, a UV-space G-buffer, primitives with UVs,
+  triangulation of polygons with holes, beveled extrusion of 2D outlines, a BVH for ray casts,
+  and an orbit camera. From TextureCraft, MaterialCraft and EffectCraft.
 - [`craft-midi`](crates/midi/README.md): Standard MIDI Files: a bounded reader for formats 0, 1 and
   2 and a format-1 writer, over a neutral model of notes and channel events in ticks at 960 per
   quarter note. From SoundCraft.
@@ -445,7 +452,10 @@ See the [release notes](CHANGELOG.md) for included functionality and known limit
 - [`craft-table`](crates/table/README.md): spreadsheet widgets: the cell grid with Excel's
   keys, outline bands, the PivotTable field list, the condition builder, chart painting, slicers,
   reference picking, selection statistics, error tags and filter buttons (`ui` feature).
-- [`craft-testkit`](crates/testkit/README.md): test support for the apps' own tests. Its `guards` module
+- [`craft-testkit`](crates/testkit/README.md): test support for the apps and the craft-libs crates. Its `bin` module
+  finds a package's binary from its integration tests, also from a relocated nextest archive, and runs it with a
+  limit on its output; SoundCraft, VectorCraft, TextureCraft, FilmCraft and DeckCraft each carry a copy of the
+  lookup today. Its `guards` module
   reports source patterns that broke platforms before: muda's predefined Quit item, WGSL float literals
   out of range, and `std::time::Instant` in code the web build runs. Its `fonts` module makes test fonts
   from font bytes the caller supplies: a face with a renamed family and a TrueType collection. Its

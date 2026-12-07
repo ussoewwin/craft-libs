@@ -114,8 +114,6 @@ craft-file-formats = { path = "crates/file-formats" }
 craft-file-import = { path = "crates/file-import" }
 vectorcraft-doc = { git = "https://github.com/storytold/vectorcraft.git", rev = "6b3a6b8788ebcb420d69449199cbdf323888d27e" }
 vectorcraft-eps = { git = "https://github.com/storytold/vectorcraft.git", rev = "6b3a6b8788ebcb420d69449199cbdf323888d27e" }
-vectorcraft-geom = { git = "https://github.com/storytold/vectorcraft.git", rev = "6b3a6b8788ebcb420d69449199cbdf323888d27e" }
-vectorcraft-pathops = { git = "https://github.com/storytold/vectorcraft.git", rev = "6b3a6b8788ebcb420d69449199cbdf323888d27e" }
 craft-doc = { path = "crates/doc" }
 craft-docpath = { path = "crates/docpath" }
 craft-dpx = { path = "crates/dpx" }
@@ -169,6 +167,7 @@ craft-kiwi = { path = "crates/kiwi" }
 craft-keymap = { path = "crates/keymap" }
 craft-assuan = { path = "crates/assuan" }
 craft-kra = { path = "crates/kra" }
+craft-asr = { path = "crates/asr" }
 craft-layers = { path = "crates/layers" }
 craft-audio = { path = "crates/audio" }
 craft-latex = { path = "crates/latex" }
@@ -336,21 +335,23 @@ vello_common = { path = "vendor/vello_common" }
 vello_cpu = { path = "vendor/vello_cpu" }
 skrifa = { path = "vendor/skrifa" }
 kurbo = { path = "vendor/kurbo" }
-ecolor = { git = "https://github.com/storytold/egui.git", rev = "f587623d46802985d60616a8fe0137913e8f16c9" }
-emath = { git = "https://github.com/storytold/egui.git", rev = "f587623d46802985d60616a8fe0137913e8f16c9" }
-epaint = { git = "https://github.com/storytold/egui.git", rev = "f587623d46802985d60616a8fe0137913e8f16c9" }
-epaint_default_fonts = { git = "https://github.com/storytold/egui.git", rev = "f587623d46802985d60616a8fe0137913e8f16c9" }
-egui = { git = "https://github.com/storytold/egui.git", rev = "f587623d46802985d60616a8fe0137913e8f16c9" }
-egui-winit = { git = "https://github.com/storytold/egui.git", rev = "f587623d46802985d60616a8fe0137913e8f16c9" }
-egui-wgpu = { git = "https://github.com/storytold/egui.git", rev = "f587623d46802985d60616a8fe0137913e8f16c9" }
-egui_glow = { git = "https://github.com/storytold/egui.git", rev = "f587623d46802985d60616a8fe0137913e8f16c9" }
-egui_extras = { git = "https://github.com/storytold/egui.git", rev = "f587623d46802985d60616a8fe0137913e8f16c9" }
-egui_kittest = { git = "https://github.com/storytold/egui.git", rev = "f587623d46802985d60616a8fe0137913e8f16c9" }
-egui_system_font_provider = { git = "https://github.com/storytold/egui.git", rev = "f587623d46802985d60616a8fe0137913e8f16c9" }
-eframe = { git = "https://github.com/storytold/egui.git", rev = "f587623d46802985d60616a8fe0137913e8f16c9" }
-egui_demo_lib = { git = "https://github.com/storytold/egui.git", rev = "f587623d46802985d60616a8fe0137913e8f16c9" }
-egui_inspection = { git = "https://github.com/storytold/egui.git", rev = "f587623d46802985d60616a8fe0137913e8f16c9" }
-winit = { git = "https://github.com/storytold/winit.git", rev = "3fd7ae64762f82a73b78bd24f453f82c4291067d" }
+ecolor = { git = "https://github.com/storytold/egui.git", rev = "6efc317490d9aaac118cd7a2bc9471b0a2eca96d" }
+emath = { git = "https://github.com/storytold/egui.git", rev = "6efc317490d9aaac118cd7a2bc9471b0a2eca96d" }
+epaint = { git = "https://github.com/storytold/egui.git", rev = "6efc317490d9aaac118cd7a2bc9471b0a2eca96d" }
+epaint_default_fonts = { git = "https://github.com/storytold/egui.git", rev = "6efc317490d9aaac118cd7a2bc9471b0a2eca96d" }
+egui = { git = "https://github.com/storytold/egui.git", rev = "6efc317490d9aaac118cd7a2bc9471b0a2eca96d" }
+egui-winit = { git = "https://github.com/storytold/egui.git", rev = "6efc317490d9aaac118cd7a2bc9471b0a2eca96d" }
+egui-wgpu = { git = "https://github.com/storytold/egui.git", rev = "6efc317490d9aaac118cd7a2bc9471b0a2eca96d" }
+egui_glow = { git = "https://github.com/storytold/egui.git", rev = "6efc317490d9aaac118cd7a2bc9471b0a2eca96d" }
+egui_extras = { git = "https://github.com/storytold/egui.git", rev = "6efc317490d9aaac118cd7a2bc9471b0a2eca96d" }
+egui_kittest = { git = "https://github.com/storytold/egui.git", rev = "6efc317490d9aaac118cd7a2bc9471b0a2eca96d" }
+egui_system_font_provider = { git = "https://github.com/storytold/egui.git", rev = "6efc317490d9aaac118cd7a2bc9471b0a2eca96d" }
+eframe = { git = "https://github.com/storytold/egui.git", rev = "6efc317490d9aaac118cd7a2bc9471b0a2eca96d" }
+egui_demo_lib = { git = "https://github.com/storytold/egui.git", rev = "6efc317490d9aaac118cd7a2bc9471b0a2eca96d" }
+egui_inspection = { git = "https://github.com/storytold/egui.git", rev = "6efc317490d9aaac118cd7a2bc9471b0a2eca96d" }
+# egui-winit at the egui rev above calls `with_tool_window`, which this winit rev adds. Move the two
+# pins together; craft::egui_fork::{WINIT_GIT, WINIT_REV} must equal this entry.
+winit ={ git = "https://github.com/storytold/winit.git", rev = "3fd7ae64762f82a73b78bd24f453f82c4291067d" }
 
 # symphonia's FLAC decoder restores LPC samples as `residual + (prediction as i32)`. In a valid
 # 32-bit stream the prediction can leave the i32 range while the sum does not, so a debug build
