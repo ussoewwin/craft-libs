@@ -3,15 +3,16 @@
 This directory holds the technical documentation and architecture specifications for the
 `craft-libs` repository.
 
-## Current state (2026-12-05)
+## Current state (2026-12-07, `v1.2.3`)
 
 | Item | Value |
 |---|---|
-| Verified code | `bd781e62f8169adc246e1435bd191f60b6f0de2f` (upstream `d056a1a1f9` merged, behind 0) |
-| Next release | `v1.2.3` (last tag `v1.2.2`) |
-| Suites | `28 / 4836 / 129 / 22860` passed, exit 0 (`2467.49s`) |
-| Mechanical two-sided audit | `dropped_upstream=0`, `lost_fork=0` |
-| Pushed to | `fork/main` (`49164d2a34..bd781e62f8`) |
+| Release | `v1.2.3`, tag `2b216735a0` on `68a87eb30d` |
+| Verified code | `8f00aad601dd848e5883c2f678378e855d749f1a` (upstream `bccf5694d9` merged at `a9619090c0`, behind 0) |
+| Suites | `29 / 5246 + 132 / exit 0 / 24946` passed (`56.68s / 491.99s / 288.26s / 2562.85s`) |
+| Dual-modified kept files | `21` (`dropped_upstream=0`, `lost_fork=0`) |
+| Upstream alignment (`v1.2.3`) | `crates/ui-contract/src/runtime/windows.rs` retired the fork's `os_reported` guard and adopted upstream's `follow_touch` / `touching` + `injected::held_button` implementation (`8f00aad601`) |
+| Pushed to | `fork/main` (`7553bf9a80..68a87eb30d`) |
 
 ## Documents
 
