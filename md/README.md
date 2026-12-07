@@ -3,16 +3,16 @@
 This directory holds the technical documentation and architecture specifications for the
 `craft-libs` repository.
 
-## Current state (2026-12-07, `v1.2.3`)
+## Current state (2026-12-07, `v1.2.4`)
 
 | Item | Value |
 |---|---|
-| Release | `v1.2.3`, tag `2b216735a0` on `68a87eb30d` |
-| Verified code | `8f00aad601dd848e5883c2f678378e855d749f1a` (upstream `bccf5694d9` merged at `a9619090c0`, behind 0) |
-| Suites | `29 / 5246 + 132 / exit 0 / 24946` passed (`56.68s / 491.99s / 288.26s / 2562.85s`) |
-| Dual-modified kept files | `21` (`dropped_upstream=0`, `lost_fork=0`) |
-| Upstream alignment (`v1.2.3`) | `crates/ui-contract/src/runtime/windows.rs` retired the fork's `os_reported` guard and adopted upstream's `follow_touch` / `touching` + `injected::held_button` implementation (`8f00aad601`) |
-| Pushed to | `fork/main` (`7553bf9a80..68a87eb30d`) |
+| Release | `v1.2.4` on verified code `086f04bd7f` |
+| Verified code | `086f04bd7fa25789f6d1a50c729b8c1e677e2b16` (upstream `55ce4428be` merged at `8ef6511224`, behind 0) |
+| Suites | `29 / 5,357 + 135 / exit 0 / 25,535` passed (`58.41s / 326.48s / 10.07s / 1,736.64s`) |
+| Dual-modified kept files | `9` (`dropped_upstream=0`, `lost_fork=0`) |
+| Upstream alignment (`v1.2.3`–`v1.2.4`) | `crates/ui-contract/src/runtime/windows.rs` retired the fork's `os_reported` guard (`8f00aad601`); `v1.2.4` merges native Vorbis decoding (`crates/audio/src/track.rs`), `LayersPanel::filter_enabled`, `winprint` `148d4a68`, and Windows `metadata().len()` inspection in `crates/atomic/src/tests.rs` (`086f04bd7f`) |
+| Pushed to | `fork/main` (`e17f3cd10c..086f04bd7f` verified code) |
 
 ## Documents
 

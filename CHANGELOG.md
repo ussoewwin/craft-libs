@@ -1,3 +1,15 @@
+## v1.2.4
+
+- **Release Notes:** [GitHub Release v1.2.4](https://github.com/ussoewwin/craft-libs/releases/tag/v1.2.4)
+
+### 2026-12-07 - Upstream Main Merged, Vorbis Decoder & Windows Recovery Flush Aligned (`e17f3cd10c..55ce4428be`)
+
+- **Changed**: **upstream main is merged at behind 0 (`8ef6511224`).** 500 upstream commits (292 non-merge; 355 files changed, +41,823 / -6,126 lines) bring native Vorbis decoding (`craft-audio`), `LayersPanel::filter_enabled` and greyed read-only filter bars (`#6103`, `6958df15a4`), runtime `windows.data.pdf.dll` resolution in `winprint` (`32fb22de8c`), linearized PDF thumbnail/bead fixes (`craft-pdf`), indent-marker drags at margin edges (`#5439`), HDR `cms-serde` / FOGRA39 tone curves (`7f281c9ab0`, `b2c9ef21e2`), Windows file-list limits in `craft-clipboard`, and Wayland tablet updates (`#6423`).
+- **Merged**: **all fork features stay intact across 9 dual-modified kept files and 1 resolved conflict (`8ef6511224`).** Kept `crates/audio/src/track.rs` fork `e_ac3_packets_of_different_lengths_or_short_syncframes_are_not_indexed`, `alac_needs_a_sample_rate`, `alac_needs_its_cookie`, and `vorbis_needs_its_feature_and_its_header_packets` while updating `codecs_without_a_packet_decoder_are_unsupported` to check `CodecId::H264` because `CodecId::Vorbis` now decodes natively.
+- **Fixed**: **Windows mandatory file-lock check during atomic recovery folder flush (`086f04bd7f`).** Updated `the_recovery_folder_is_flushed_before_the_file_is_written` in `crates/atomic/src/tests.rs` to inspect the still-empty locked destination via `std::fs::metadata(&p).ok().map(|m| m.len())` (`Some(Some(0))`) instead of `std::fs::read(&p)` so `lock_for_copy` (`LockFileEx`) does not reject a second handle before the first folder flush.
+- **Measured**: `craftlibs_design_lint` **29 passed / 0 failed** (`58.41s`); `craftlibs_fork_tests` **5,357 passed / 0 failed** + `craft-pages --features screen-testing --lib` **135 passed / 0 failed** (`326.48s`); `craftlibs_clippy` exit 0 (`10.07s`); `craftlibs_workspace_tests` **25,535 passed (10 slow) / 0 failed / 67 skipped** (`1,736.64s`).
+- See [Release Notes v1.2.4](https://github.com/ussoewwin/craft-libs/releases/tag/v1.2.4) for details.
+
 ## v1.2.3
 
 - **Release Notes:** [GitHub Release v1.2.3](https://github.com/ussoewwin/craft-libs/releases/tag/v1.2.3)
