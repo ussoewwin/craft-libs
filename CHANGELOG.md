@@ -1,3 +1,15 @@
+## v1.2.5
+
+- **Release Notes:** [GitHub Release v1.2.5](https://github.com/ussoewwin/craft-libs/releases/tag/v1.2.5)
+
+### 2026-12-09 - Upstream Main Merged, Space-Activation Keys & UI Layout Aligned (`d22f2af094..4583f8d7b6`)
+
+- **Changed**: **upstream main is merged at behind 0 (`28c66e8463`).** 2,475 upstream commits (1,585 non-merge; 1,633 files changed, +134,034 / -13,320 lines) bring `ZoomFloor::shorter_side_within` (0.1% least zoom on `ZoomScheme::PHOTOSHOP`, `793598f7b4`), Scrubby Zoom 12 pt start threshold (`ZoomDrag::START`, `76d81122e9`), 10 px full-screen/tab edge-reveal strips (`EDGE_REVEAL_STRIP`, `6e6d98fe72`), selection `Cmd` Move cursor (`cmd_move_cursor`, `0f4292e894`), `SelectToolPass` polygon cursor prioritization (`363a3b556d`), `web_time::Instant` monotonic autosave clock (`crates/platform/src/clock.rs`), and `craft::egui_fork::REV = c4550042e06a4bb43b2c453464b21e247e295dff` (`50419497c4`).
+- **Merged**: **all fork capabilities stay intact across 31 dual-modified kept files and 3 resolved conflicts (`28c66e8463`).** Converged `crates/atomic/src/tests.rs` (upstream `metadata().len()` on Windows) and `crates/captions/src/ass.rs` (`\\{\\}`), while keeping both fork Space activation (`space_releases` / `batch.space_release_pending`) and upstream `primary_drag_escape` / `ends_pass` routing in `crates/ui-contract/src/runtime/keys/input.rs`.
+- **Fixed**: **`WordRun::KEYS` unification (`ae4b72bd6f`) and clippy repair in `NamedPreset` menu keys (`b850473458`).** Combined upstream `with_moves()` and fork `with_space_activation()` into one `const KEYS` definition in `crates/ui-widgets/src/text/word_run.rs`, and removed the needless `&key` borrow in `crates/ui-patterns/src/patterns/presets/named.rs`.
+- **Measured**: `craftlibs_design_lint` **29 passed / 0 skipped** (`58.42s`); `craftlibs_fork_tests` **5,935 passed, 2 skipped** + `craft-pages --features screen-testing --lib` **148 passed / 0 failed** (`485.3s`); `craftlibs_clippy` exit 0 (`10.71s`); `craftlibs_workspace_tests` **27,617 passed (9 slow) / 0 failed / 78 skipped** (`2,576.73s`).
+- See [Release Notes v1.2.5](https://github.com/ussoewwin/craft-libs/releases/tag/v1.2.5) for details.
+
 ## v1.2.4
 
 - **Release Notes:** [GitHub Release v1.2.4](https://github.com/ussoewwin/craft-libs/releases/tag/v1.2.4)

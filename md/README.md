@@ -3,19 +3,20 @@
 This directory holds the technical documentation and architecture specifications for the
 `craft-libs` repository.
 
-## Current state (2026-12-07, `v1.2.4`)
+## Current state (2026-12-09, `v1.2.5`)
 
 | Item | Value |
 |---|---|
-| Release | `v1.2.4`, tag `401e58e167` on `91d5639899` |
-| Verified code | `086f04bd7fa25789f6d1a50c729b8c1e677e2b16` (upstream `55ce4428be` merged at `8ef6511224`, behind 0) |
-| Suites | `29 / 5,357 + 135 / exit 0 / 25,535` passed (`58.41s / 326.48s / 10.07s / 1,736.64s`) |
-| Dual-modified kept files | `9` (`dropped_upstream=0`, `lost_fork=0`) |
-| Upstream alignment (`v1.2.3`–`v1.2.4`) | `crates/ui-contract/src/runtime/windows.rs` retired the fork's `os_reported` guard (`8f00aad601`); `v1.2.4` merges native Vorbis decoding (`crates/audio/src/track.rs`), `LayersPanel::filter_enabled`, `winprint` `148d4a68`, and Windows `metadata().len()` inspection in `crates/atomic/src/tests.rs` (`086f04bd7f`) |
-| Pushed to | `fork/main` (`e17f3cd10c..91d5639899`) |
+| Release | `v1.2.5` (on verified `b850473458` + docs/changelog commit) |
+| Verified code | `b850473458a59b75d7209d9d40819e4aa386950d` (upstream `4583f8d7b6` merged at `28c66e846325`, behind 0 at merge) |
+| Suites | `29 / 5,935 + 148 / exit 0 / 27,617` passed (`58.42s / 485.3s / 10.71s / 2,576.73s`) |
+| Dual-modified kept files | `31` (3 conflicts resolved; `ae4b72bd6f` `WordRun::KEYS`, `b850473458` clippy repair) |
+| Upstream alignment (`v1.2.5`) | `crates/atomic/src/tests.rs` & `crates/captions/src/ass.rs` converged with upstream; `input.rs` keeps `space_releases`/`space_release_pending` beside `primary_drag_escape`; updates `egui_fork::REV = c4550042e06a4bb43b2c453464b21e247e295dff`, `ZoomFloor::shorter_side_within` (`0.001`), `ZoomDrag::START = 12.0`, `EDGE_REVEAL_STRIP = 10.0`, and `cmd_move_cursor` |
+| Pushed to | `fork/main` (`d22f2af094..b850473458`) |
 
 ## Documents
 
+- [The 2026-12-09 v1.2.5 sync](2026-12-09-v125-merge.md): the merge of `d22f2af094..4583f8d7b6` (`28c66e846325`), 3 conflicts, 2 repair commits, and 4-suite results.
 - [The 2026-12-05 sync](2026-12-05-craft-libs-sync.md): the merge from `adcd6b76c1` to
   `bd781e62f8`, the four suites and the consequence for the application's pins.
 - [Fork Technical Specification & Upstream Delta Guide](fork-technical-specification.md): the
