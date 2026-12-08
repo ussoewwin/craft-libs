@@ -293,10 +293,9 @@ fn arrange<K: Value + Ord + std::fmt::Display>(cx: &MeasureCx<'_, WordRun<'_, K>
 impl<K: Value + Ord + std::fmt::Display + 'static> Component for WordRun<'_, K> {
     const ROLE: Role = Role::LIST_BOX;
     /// Space and Enter pick the focused word, as a click does.
-    const KEYS: crate::runtime::focus::KeyUse = crate::runtime::focus::KeyUse::of(crate::contract::Input::Pointer).with_space_activation();
+    const KEYS: KeyUse = KeyUse::of(Self::INPUT).with_moves().with_space_activation();
     const OVERLAYS: bool = false;
     const SINGLE_VALUE: bool = true;
-    const KEYS: KeyUse = KeyUse::of(Self::INPUT).with_moves();
     type Style = WordRunStyle;
     type Output = WordRunOutput<K>;
 
