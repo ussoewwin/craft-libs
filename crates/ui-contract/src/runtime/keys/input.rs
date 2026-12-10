@@ -135,6 +135,19 @@ fn clip_is_edit(mods: Mods) -> bool {
     !((mods.cmd || mods.ctrl) && (mods.shift || mods.alt))
 }
 
+/// What `Strip::event` measured around a press, read by `Strip::last_press_of`.
+struct LastPressCounts {
+    /// Where the press was pushed in `Batch::presses`.
+    pushed: usize,
+    /// The claimed keys, the menu keys and the presses before the press; a growth means something took it.
+    claims: usize,
+    menu_keys: usize,
+    /// The canvas's Space took the press.
+    canvas: bool,
+    /// An input method's text for it is typing, whatever its chord binds.
+    shortcut_text: bool,
+}
+
 impl Strip<'_> {
     /// Whether the text the platform sends with the press `input` stands for is a shortcut's own and belongs to no
     /// field: Alt is held and the keymap binds the press to a command that is enabled, so it fires (S-L177). A platform
@@ -164,11 +177,8 @@ impl Strip<'_> {
         // the pass before it, since the hook reads this pass's keys once. The modifiers down at the release do not
         // matter: the press is what had to be bare, and a Shift pressed before the key came up must not leave the hold
         // behind to fire on a later, unrelated Space.
-        if let KeyEvent::Release { input } = &event {
-            let key = input.physical.or(input.typed);
-            if key == Some(Key::Space) && !self.canvas_space {
-                batch.space_release_pending = true;
-            }
+        if self.space_release_of(&event) {
+            batch.space_release_pending = true;
         }
         if matches!(event, KeyEvent::Clip { .. }) {
             // A clipboard event stands for its chord's press, which types nothing.
@@ -186,17 +196,7 @@ impl Strip<'_> {
                 let kept = self.press(batch, key, &input, repeat, at);
                 // The canvas's Space keeps its text from every field, as a claim does.
                 let canvas = batch.presses.get(pushed).is_some_and(|press| press.canvas);
-                // Cmd and Ctrl chords (except Windows AltGr, Ctrl+Alt, and IME-committed presses) never type text, so a
-                // following `Event::Text` in the same frame is separate typing rather than this press's character.
-                // Off macOS, Ctrl folds into `cmd`, so Windows AltGr and Ctrl+Alt carry `cmd` with `alt`.
-                let ctrl_alt = input.mods.alt && (input.mods.ctrl || (self.os != Os::Mac && input.mods.cmd));
-                let non_typing_cmd = (input.mods.cmd || input.mods.ctrl) && !ctrl_alt && !arrival.ime_next;
-                batch.last_press = (!non_typing_cmd).then_some(LastPress {
-                    input,
-                    pressed: (batch.presses.len() > pushed).then_some(pushed),
-                    // A mnemonic's text (a plain letter on the focused bar) is no field's typing.
-                    claimed: batch.claimed.len() > claims || canvas || shortcut_text || batch.menu.len() > menu_keys,
-                });
+                batch.last_press = self.last_press_of(batch, &input, arrival, LastPressCounts { pushed, claims, menu_keys, canvas, shortcut_text });
                 // The release key is kept for withheld presses too: the held-over rule matches repeats by it.
                 if let Some(press) = batch.presses.get_mut(pushed) {
                     press.release = input.physical.or(input.typed);
@@ -340,6 +340,29 @@ impl Strip<'_> {
             }
             _ => true,
         }
+    }
+
+    /// Whether the event is a Space release the focused stop's activation ends (the canvas's Space keeps it).
+    fn space_release_of(&self, event: &KeyEvent) -> bool {
+        let KeyEvent::Release { input } = event else {
+            return false;
+        };
+        input.physical.or(input.typed) == Some(Key::Space) && !self.canvas_space
+    }
+
+    /// The pass's last press, when this one types: a mnemonic's text (a plain letter on the focused bar) is no
+    /// field's typing, and a claim or the canvas took it too.
+    fn last_press_of(&self, batch: &Batch, input: &KeyInput, arrival: Arrival, counts: LastPressCounts) -> Option<LastPress> {
+        // Cmd and Ctrl chords (except Windows AltGr, Ctrl+Alt, and IME-committed presses) never type text, so a
+        // following `Event::Text` in the same frame is separate typing rather than this press's character.
+        // Off macOS, Ctrl folds into `cmd`, so Windows AltGr and Ctrl+Alt carry `cmd` with `alt`.
+        let ctrl_alt = input.mods.alt && (input.mods.ctrl || (self.os != Os::Mac && input.mods.cmd));
+        let non_typing_cmd = (input.mods.cmd || input.mods.ctrl) && !ctrl_alt && !arrival.ime_next;
+        (!non_typing_cmd).then_some(LastPress {
+            input: *input,
+            pressed: (batch.presses.len() > counts.pushed).then_some(counts.pushed),
+            claimed: batch.claimed.len() > counts.claims || counts.canvas || counts.shortcut_text || batch.menu.len() > counts.menu_keys,
+        })
     }
 
     /// Reads a one-character `text` as a press of the key it stands for (`text_key`) where no press typed it. A text
