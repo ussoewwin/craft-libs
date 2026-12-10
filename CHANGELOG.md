@@ -225,6 +225,46 @@ All crates share the workspace version. See [the versioning policy](docs/version
 
 ## Unreleased
 
+### craft-audio: waveform overviews saved to disk
+
+- `peak_file` (feature `peaks`): a versioned file of a source's waveform overview at several zoom levels (min, max
+  and mean square per bucket), tied to the source by its length, modification time, a fingerprint of both ends,
+  sample rate, channels and frames. `PeakFile::open` checks the header, layout, length and chunk table, and refuses a stale,
+  truncated, damaged or oversized file; `PeakFile::read` reads any run of buckets of a level and
+  checks the bucket data of only the chunks it touches, returning `Corrupt` for a damaged one
+  (storytold/soundcraft#2229).
+
+### craft-naming: file-name templates (new crate)
+
+- LightCraft's file-name template engine, moved here unchanged and no longer tied to its catalog: tokens
+  for the original name, its trailing number, a padded sequence number, the date in any format, the folder
+  name and photo metadata, expanded from a `NameInput` into a file name or into safe folder levels
+  (storytold/photocraft#21758).
+- Names from parts (`NamePart`): the document name in three cases, a 1- to 6-digit serial number, serial
+  letters, seven date orders and typed text, with one serial counter across a list of files, the begin
+  number padded to the serial's width, the next begin number after a save and the example name for a save
+  dialog (storytold/photocraft#21758).
+
+### craft-ui: shared defaults restored after the FilmCraft UI port
+
+craft-libs#5715 changed some shared defaults for FilmCraft's look; they are back for every app, and FilmCraft's look is
+an app root value (`RootEnv::values`) it sets:
+
+- A layer (menu, pick list, popover, dialog) keeps its opener's control size again, so a pick list opened from a status
+  bar's small select has small rows. New `runtime::env::LayerSize`: `Opener` (default) or `Root`, which starts every
+  layer at the medium size (FilmCraft).
+- A point picker's well is a plot at its least again. New `value_drag::PointPickerLeast`: `Plot` (default) or `Grab`,
+  which lets the well narrow to the square that grabs the point (FilmCraft). A picker with its own `least` side (the
+  surround panner) narrows to it either way.
+- A row given its width counts a body unit (a column, a captioned field) in the room it has left of its line again, so
+  what the unit holds measures as it then runs: a picture at the width it shows (VectorCraft's 3D light sphere) and the
+  controls of a floating panel window as they stand. New `layout::RowUnitCount`: `Room` (default) or `Asked`, which
+  counts the unit at the width it asks for, unbounded along x, so a narrow footer moves its trailing actions below its
+  leading controls (FilmCraft).
+- The Data Recovery question is listed with no key again (control channel `key: null`). New
+  `StackDialog::look_key`, the key `DialogHost::key_env` reads, which is the dialog's `key` unless it names another;
+  `RecoveryDialog` names `recovery` there, so `key_env("recovery")` still reaches it.
+
 ### API changes from the FilmCraft UI port (storytold/craft-libs#5715)
 
 #5715 changed some public signatures without saying so. Where the old form can stand beside the new one, it is back,
@@ -286,9 +326,10 @@ Breaking (migrate as shown):
 ### craft-win32: displays and their colour profiles
 
 - `display::displays()` lists the displays attached to the desktop, the primary one first, with their device name,
-  name (the monitor's, or the display adapter's when Windows lists no monitor or names it blank), frame in physical
-  pixels and ICC profile file: the one Windows Color System associates with the monitor (in the current user's scope
-  first when the monitor uses per-user profiles, then system-wide), else the one GDI colour-manages the display with.
+  the active target's friendly name when it is unambiguous and nonblank, or the child monitor's label. The name is
+  empty when neither is available. The frame is in physical pixels. The ICC profile file is the one Windows Color
+  System associates with the monitor (in the current user's scope first when the monitor uses per-user profiles,
+  then system-wide), else the one GDI colour-manages the display with.
   A failed Windows Color System lookup is reported in `profile_error` instead of falling back to another profile. A
   display whose monitor Windows doesn't list gets the GDI profile without a lookup, even if the monitor has an
   association. A display that has no association and no profile from GDI has `profile: None` and no
@@ -329,6 +370,11 @@ Breaking (migrate as shown):
   sequences, tracks, clips with exact ticks, links, transitions, markers, captions, and Motion, intrinsic audio and
   Lumetri scalar controls as stored. Bounded against hostile input. Moved from FilmCraft (storytold/filmcraft#4504,
   building on storytold/filmcraft#2312) with its history; FilmCraft's own mapping stays in FilmCraft.
+- `import` and `import_with_report_limit` read project bytes; `import_document` accepts a parsed `Document`.
+  Both entry points map onto craft-timeline's shared
+  `interchange::Project`, as its FCP7 XML, FCPXML and OTIO readers do: bins, media, generated media, subclips,
+  adjustment layers, every sequence with nested clips, links, markers, Motion, levels in dB, Lumetri through the
+  app's catalog and joined transitions. What the model has no place for is reported or kept in `ext` under `"prproj"`.
 
 ### craft-ui-panels: one unsaved-changes dialog
 
