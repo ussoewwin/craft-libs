@@ -1,3 +1,14 @@
+## v1.2.6
+
+- **Release Notes:** [GitHub Release v1.2.6](https://github.com/ussoewwin/craft-libs/releases/tag/v1.2.6)
+
+### 2026-12-09 - Upstream Main Merged (`4583f8d7b6..ac14ba1ba4`)
+
+- **Changed**: **upstream main is merged at behind 0 (`933fb49765`).** 333 upstream commits (420 files, `+15,502 / -1,239`).
+- **Merged**: **clean merge: no conflicts, `dropped_upstream = 0`, `lost_fork = 0`.** The fork's Space activation (`space_releases`, `batch.space_release_pending`), the font-manager Japanese kana sample and private-use filter, `Select`'s `.with_space_activation()` and the audio/atomic/print test adaptations stay.
+- **Measured**: `craft-design-lint` 29 passed; fork pack **6,011 passed / 2 skipped**; `cargo clippy --workspace --all-targets -- -D warnings` exit 0; workspace **27,866 passed / 78 skipped**.
+- See [Release Notes v1.2.6](https://github.com/ussoewwin/craft-libs/releases/tag/v1.2.6) for details.
+
 ## v1.2.5
 
 - **Release Notes:** [GitHub Release v1.2.5](https://github.com/ussoewwin/craft-libs/releases/tag/v1.2.5)
