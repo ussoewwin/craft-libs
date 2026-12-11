@@ -1,3 +1,13 @@
+## v1.2.8
+
+- **Release Notes:** [GitHub Release v1.2.8](https://github.com/ussoewwin/craft-libs/releases/tag/v1.2.8)
+
+### 2026-12-11 - Upstream Main Merged (`775747491d..112cb2c596`)
+
+- **Changed**: **upstream main is merged at behind 0 (`0b16064e66`).** 205 upstream commits (105 non-merge; 156 files, `+5,259 / -458`) bring the Windows GDI print route (`c9f6310994`, `be2e7e1eb0`), the winit menu-key-release update (`cc975aa3af`) and the egui repaint pin (`fd9dda9600`), the prproj label and media-path work (`b79fb1647d`, `719b066701`, `010b8d1464`, `d0096d420f`), the docx/wordmodel list, default-style and tracked-revision fixes, the pen/bezier and symmetry work, the theme, pages and picker fixes, and the DWG/ELF/Mach-O/TGA reader work.
+- **Merged**: **one conflict, `crates/color-transform/src/space.rs`, resolved to upstream's text; `dropped_upstream = 0`, `lost_fork = 0`.** The helper `close` now binds `v` as upstream's `8d5b409655` does; the fork's Space activation, font-manager kana sample, `Select::with_space_activation`, and the audio/atomic/print adaptations stay.
+- **Measured**: `craft-design-lint` **103 passed**; fork pack **6,158 passed / 2 skipped**; `cargo clippy --workspace --all-targets -- -D warnings` exit 0; workspace **28,741 passed / 79 skipped**.
+- See [Release Notes v1.2.8](https://github.com/ussoewwin/craft-libs/releases/tag/v1.2.8) for details.
 ## v1.2.6
 
 - **Release Notes:** [GitHub Release v1.2.6](https://github.com/ussoewwin/craft-libs/releases/tag/v1.2.6)
