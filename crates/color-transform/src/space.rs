@@ -195,8 +195,8 @@ mod tests {
 
     fn close(a: &Mat3, b: &[[f64; 3]; 3], tol: f64) {
         for (i, row) in a.0.iter().enumerate() {
-            for (j, cell) in row.iter().enumerate() {
-                assert!((cell - b[i][j]).abs() < tol, "[{i}][{j}] {} vs {}", cell, b[i][j]);
+            for (j, v) in row.iter().enumerate() {
+                assert!((v - b[i][j]).abs() < tol, "[{i}][{j}] {} vs {}", v, b[i][j]);
             }
         }
     }
