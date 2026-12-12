@@ -3,16 +3,16 @@
 This directory holds the technical documentation and architecture specifications for the
 `craft-libs` repository.
 
-## Current state (2026-12-09, `v1.2.5`)
+## Current state (2026-12-11, `v1.2.8`)
 
 | Item | Value |
 |---|---|
-| Release | `v1.2.5` (on verified `b850473458` + docs/changelog commit) |
-| Verified code | `b850473458a59b75d7209d9d40819e4aa386950d` (upstream `4583f8d7b6` merged at `28c66e846325`, behind 0 at merge) |
-| Suites | `29 / 5,935 + 148 / exit 0 / 27,617` passed (`58.42s / 485.3s / 10.71s / 2,576.73s`) |
-| Dual-modified kept files | `31` (3 conflicts resolved; `ae4b72bd6f` `WordRun::KEYS`, `b850473458` clippy repair) |
-| Upstream alignment (`v1.2.5`) | `crates/atomic/src/tests.rs` & `crates/captions/src/ass.rs` converged with upstream; `input.rs` keeps `space_releases`/`space_release_pending` beside `primary_drag_escape`; updates `egui_fork::REV = c4550042e06a4bb43b2c453464b21e247e295dff`, `ZoomFloor::shorter_side_within` (`0.001`), `ZoomDrag::START = 12.0`, `EDGE_REVEAL_STRIP = 10.0`, and `cmd_move_cursor` |
-| Pushed to | `fork/main` (`d22f2af094..b850473458`) |
+| Release | `v1.2.8` (on verified `0b16064e66` + `CHANGELOG.md` commit `f9e5025593`) |
+| Verified code | `0b16064e66348dc0ca3300d49e27861e69e86e76` (upstream `775747491d..112cb2c596` merged at `0b16064e66`, behind 0 at merge; `205` commits, `105` non-merge, `156` files, `+5,259 / -458`) |
+| Suites | `103` design-lint / `6,158` fork (`2` skipped) / clippy exit 0 / `28,741` workspace (`79` skipped) (`75.8s / 485.3s / 12.7s / 2,402.9s`) |
+| Conflicts | `1` resolved (`crates/color-transform/src/space.rs` `close` loop binding `v`; `dropped_upstream = 0`, `lost_fork = 0`) |
+| Upstream alignment (`v1.2.8`) | Windows GDI print route (`c9f6310994`, `be2e7e1eb0`), `egui_fork::REV = c81dc5608eb54a4c3ab3894ac1bc4401a1c1befe` (`fd9dda9600`), `winit` `e5ef8d206d4534296b198ea1299011910e785874` (`cc975aa3af`), `prproj` / `docx` / `draw` / `ui-contract` / format readers; fork's Space activation, font-manager kana sample, `Select::with_space_activation`, and audio/atomic/print adaptations stay intact |
+| Pushed to | `fork/main` (`7308f0f600..f9e5025593`) |
 
 ## Documents
 
