@@ -3,16 +3,16 @@
 This directory holds the technical documentation and architecture specifications for the
 `craft-libs` repository.
 
-## Current state (2026-12-11, `v1.2.8`)
+## Current state (2026-12-12, `v1.2.9`)
 
 | Item | Value |
 |---|---|
-| Release | `v1.2.8` (on verified `0b16064e66` + `CHANGELOG.md` commit `f9e5025593`) |
-| Verified code | `0b16064e66348dc0ca3300d49e27861e69e86e76` (upstream `775747491d..112cb2c596` merged at `0b16064e66`, behind 0 at merge; `205` commits, `105` non-merge, `156` files, `+5,259 / -458`) |
-| Suites | `103` design-lint / `6,158` fork (`2` skipped) / clippy exit 0 / `28,741` workspace (`79` skipped) (`75.8s / 485.3s / 12.7s / 2,402.9s`) |
-| Conflicts | `1` resolved (`crates/color-transform/src/space.rs` `close` loop binding `v`; `dropped_upstream = 0`, `lost_fork = 0`) |
-| Upstream alignment (`v1.2.8`) | Windows GDI print route (`c9f6310994`, `be2e7e1eb0`), `egui_fork::REV = c81dc5608eb54a4c3ab3894ac1bc4401a1c1befe` (`fd9dda9600`), `winit` `e5ef8d206d4534296b198ea1299011910e785874` (`cc975aa3af`), `prproj` / `docx` / `draw` / `ui-contract` / format readers; fork's Space activation, font-manager kana sample, `Select::with_space_activation`, and audio/atomic/print adaptations stay intact |
-| Pushed to | `fork/main` (`7308f0f600..f9e5025593`) |
+| Release | `v1.2.9` (on verified `4647d76758` + `CHANGELOG.md` commit) |
+| Verified code | `4647d76758fe96ed4e97ddeba1f3576cfb56a662` (upstream `112cb2c596..bb100acc47` merged at `4647d76758`, behind 0 at merge; `693` commits, `409` non-merge, `566` files, `+32,056 / -2,535`) |
+| Suites | `103` design-lint / `6,301` fork (`2` skipped) + `162` `craft-pages` / clippy exit 0 / `29,138` workspace (`79` skipped) (`290.3s / 565.55s / 340.68s / 2,914.17s`) |
+| Conflicts | `2` resolved (`crates/ui-contract/src/runtime/keys/input.rs`, `crates/ui-contract/src/testing/surface.rs`; `dropped_upstream = 0`, `lost_fork = 0`) |
+| Upstream alignment (`v1.2.9`) | `egui_fork::REV = 131f0f905fe8836407e92f2d7a3628133e2bcb6e`, `winit = 60d49bec0ab21a0f085dd0f89587771d42fdeda4`, `input_hook` `(keyed, visible)` tuple beside fork `space_releases` / `space_release_pending`, `surface.rs` surface-limit trials beside `root_widget`; fork's Space activation, font-manager kana sample, `Select::with_space_activation`, and audio/atomic/print adaptations stay intact |
+| Pushed to | `fork/main` (`256a4795cc..4647d76758`) |
 
 ## Documents
 

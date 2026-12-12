@@ -1,3 +1,14 @@
+## v1.2.9
+
+- **Release Notes:** [GitHub Release v1.2.9](https://github.com/ussoewwin/craft-libs/releases/tag/v1.2.9)
+
+### 2026-12-12 - Upstream Main Merged (`112cb2c596..bb100acc47`)
+
+- **Changed**: **upstream main is merged at behind 0 (`4647d76758`).** 693 upstream commits (409 non-merge; 566 files, `+32,056 / -2,535`) update `egui_fork::REV = 131f0f905fe8836407e92f2d7a3628133e2bcb6e` and `winit = 60d49bec0ab21a0f085dd0f89587771d42fdeda4`, add `keyed` text-ring suppression in `crates/ui-contract/src/runtime/keys/input.rs`, add surface-limit trials in `crates/ui-contract/src/testing/surface.rs`, and advance `behavior`, `captions`, `color-transform`, `color-ui`, `print`, and `ui-patterns`.
+- **Merged**: **two conflicts resolved cleanly (`crates/ui-contract/src/runtime/keys/input.rs` and `crates/ui-contract/src/testing/surface.rs`); `dropped_upstream = 0`, `lost_fork = 0`.** Keeps `space_releases` / `space_release_pending` alongside upstream's `(keyed, visible)` tuple in `input_hook`, and keeps `root_widget` beside upstream's surface-limit trials in `testing/surface.rs`.
+- **Measured**: `craftlibs_design_lint` **103 passed** (`290.3s`); `craftlibs_fork_tests` **6,301 passed / 2 skipped** + `craft-pages --features screen-testing --lib` **162 passed** (`565.55s`); `craftlibs_clippy` exit 0 (`340.68s`); `craftlibs_workspace_tests` **29,138 passed (10 slow) / 79 skipped** (`2,914.17s`).
+- See [Release Notes v1.2.9](https://github.com/ussoewwin/craft-libs/releases/tag/v1.2.9) for details.
+
 ## v1.2.8
 
 - **Release Notes:** [GitHub Release v1.2.8](https://github.com/ussoewwin/craft-libs/releases/tag/v1.2.8)
