@@ -11,7 +11,7 @@ This directory holds the technical documentation and architecture specifications
 | Verified code | `4647d76758fe96ed4e97ddeba1f3576cfb56a662` (upstream `112cb2c596..bb100acc47` merged at `4647d76758`, behind 0 at merge; `693` commits, `409` non-merge, `566` files, `+32,056 / -2,535`) |
 | Suites | `103` design-lint / `6,301` fork (`2` skipped) + `162` `craft-pages` / clippy exit 0 / `29,138` workspace (`79` skipped) (`290.3s / 565.55s / 340.68s / 2,914.17s`) |
 | Conflicts | `2` resolved (`crates/ui-contract/src/runtime/keys/input.rs`, `crates/ui-contract/src/testing/surface.rs`; `dropped_upstream = 0`, `lost_fork = 0`) |
-| Upstream alignment (`v1.2.9`) | `egui_fork::REV = 131f0f905fe8836407e92f2d7a3628133e2bcb6e`, `winit = 60d49bec0ab21a0f085dd0f89587771d42fdeda4`, `input_hook` `(keyed, visible)` tuple beside fork `space_releases` / `space_release_pending`, `surface.rs` surface-limit trials beside `root_widget`; fork's Space activation, font-manager kana sample, `Select::with_space_activation`, and audio/atomic/print adaptations stay intact |
+| Upstream alignment (`v1.2.9`) | `egui_fork::REV = 131f0f905fe8836407e92f2d7a3628133e2bcb6e`, `winit = 60d49bec0ab21a0f085dd0f89587771d42fdeda4`, `input_hook` `(keyed, visible)` tuple beside fork `space_releases` / `space_release_pending`, `surface.rs` surface-limit trials beside `root_widget`; fork's Space activation, font-manager kana sample, `Select::with_space_activation`, and audio/atomic/print adaptations stay intact (`crates/ui-shell` `StartAction::OpenRecent`/`RecentFile` keeps `0` diff against upstream; PhotoCraft's `prune_missing_recent` `8eff91c6b9` lives in `photocraft/crates/ui-egui`) |
 | Pushed to | `fork/main` (`256a4795cc..4647d76758`) |
 
 ## Documents
