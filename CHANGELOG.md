@@ -1,3 +1,14 @@
+## v1.3.0
+
+- **Release Notes:** [GitHub Release v1.3.0](https://github.com/ussoewwin/craft-libs/releases/tag/v1.3.0)
+
+### 2026-12-13 - Upstream Main Merged (`bb100acc47..048ccbe35b`)
+
+- **Changed**: **upstream main is merged at behind 0 (`3cbe523bb3`).** 457 upstream commits (515 files, `+20,869 / -2,235`) update `egui_fork::REV = dab3e05b3ee4636814834c5d846e12ebcf133dc6` (keeping `winit = 60d49bec0ab21a0f085dd0f89587771d42fdeda4`), add `FieldKind::Heading` group headers in `EffectSpec::photoshop` (`#8003`), advance `Export As` (`Scale` up to `7500 %`, `Metadata` `None` / `Copyright`), add `WheelCarry` / `take_value_wheel` across `Select` and value controls (`#8431`), and update `cms`, `color-transform`, `dialog/host.rs`, and `i18n`.
+- **Merged**: **clean merge (`0` conflicts, `15` dual-modified files; `dropped_upstream = 0`, `lost_fork = 0`).** Fork Space activation, font-manager kana sample, `Select::with_space_activation`, and audio/atomic/print adaptations stay intact.
+- **Measured**: `craftlibs_design_lint` **103 passed** (`81.15s`); `craftlibs_fork_tests` **6,459 passed / 2 skipped** + `craft-pages --features screen-testing --lib` **162 passed** (`808.08s`); `craftlibs_clippy` exit 0 (`354.74s`); `craftlibs_workspace_tests` **29,506 passed (11 slow) / 79 skipped** (`3,040.38s`).
+- See [Release Notes v1.3.0](https://github.com/ussoewwin/craft-libs/releases/tag/v1.3.0) for details.
+
 ## v1.2.9
 
 - **Release Notes:** [GitHub Release v1.2.9](https://github.com/ussoewwin/craft-libs/releases/tag/v1.2.9)
