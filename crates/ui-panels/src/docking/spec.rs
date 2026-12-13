@@ -251,6 +251,10 @@ pub struct PanelSpec {
     pub heights: Option<DockHeights>,
     /// How tall the panel's flyout opens: at least its docked default height, or as tall as its body measures.
     pub flyout_height: FlyoutHeight,
+    /// How much taller than its body measures the panel's flyout may be made, for a body that uses only so much more
+    /// (a Color panel's ramp): a taller height the user gave the group, or one saved, shows at that limit while the
+    /// panel is the one its group shows. `None` has no limit: a list uses any height.
+    pub flyout_growth: Option<f32>,
     /// The size the panel floats at: its width and the most height it takes. `None`: the size of the group it floats
     /// out of, else `FloatSpace`'s default size.
     pub float_size: Option<Vec2>,
@@ -286,6 +290,10 @@ pub struct PanelSpec {
     pub swatch: Option<Option<Srgba>>,
     /// The documents the panel shows, as tabs of its group after the panel tabs ([`PanelDocument`]).
     pub documents: Vec<PanelDocument>,
+    /// The panel shows no tab while it is alone in its group: the host's items in the group's header already name what
+    /// it shows (a timeline's sequence tabs). The group is still dragged by its header's empty room, and among other
+    /// panels the tab shows, as it is how the panel is reached.
+    pub hide_lone_tab: bool,
     /// The panel's body is the app's own egui code: the dock hands `DockPanels::body`, `footer`, `group_header`,
     /// `rail_footer` and the group's `group_view` (while the panel is the one its group shows) a `Ui` with the style
     /// of the `Ui` the dock was shown in, so the code lays out as it does outside the dock, and runs them once per pass,
@@ -308,6 +316,7 @@ impl PanelSpec {
             least_width_from_content: false,
             heights: None,
             flyout_height: FlyoutHeight::Docked,
+            flyout_growth: None,
             float_size: None,
             allow_native: true,
             allow_float_resize: true,
@@ -320,6 +329,7 @@ impl PanelSpec {
             caption: None,
             swatch: None,
             documents: Vec::new(),
+            hide_lone_tab: false,
             host_body: false,
             command_scope: None,
         }
@@ -357,6 +367,13 @@ impl PanelSpec {
     #[must_use]
     pub fn documents(mut self, documents: Vec<PanelDocument>) -> Self {
         self.documents = documents;
+        self
+    }
+
+    /// Whether the panel shows no tab while it is alone in its group.
+    #[must_use]
+    pub fn hide_lone_tab(mut self, hide: bool) -> Self {
+        self.hide_lone_tab = hide;
         self
     }
 
@@ -413,6 +430,14 @@ impl PanelSpec {
     #[must_use]
     pub fn flyout_height(mut self, height: FlyoutHeight) -> Self {
         self.flyout_height = height;
+        self
+    }
+
+    /// How much taller than its body measures the panel's flyout may be made, in points. A non-finite or negative
+    /// growth sets no limit.
+    #[must_use]
+    pub fn flyout_growth(mut self, growth: f32) -> Self {
+        self.flyout_growth = (growth.is_finite() && growth >= 0.0).then_some(growth);
         self
     }
 
