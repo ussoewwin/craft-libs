@@ -40,4 +40,5 @@ pub(crate) mod windows;
 pub(crate) mod words;
 
 pub(crate) mod screenshot;
+pub(crate) mod scroll;
 pub(crate) mod shown;
