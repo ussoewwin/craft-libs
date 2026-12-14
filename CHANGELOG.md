@@ -1,3 +1,15 @@
+## v1.3.1
+
+- **Release Notes:** [GitHub Release v1.3.1](https://github.com/ussoewwin/craft-libs/releases/tag/v1.3.1)
+
+### 2026-12-14 - Upstream Main Merged (`048ccbe35b..afab6167eb`)
+
+- **Changed**: **upstream main is merged at behind 0 (`b69e9ab275`), with post-merge clippy repair at `7f0b3306fb`.** 389 upstream commits (264 non-merge; 288 files changed, `+19,663 / -1,467`) update `crates/raster3d/src/raster.rs` (`view_normal` 9-term clipped-corner normal interpolation), `crates/ui-contract/src/runtime/keys/input.rs` (`digit_only` Alt-digit text ownership), `crates/aaf`, `crates/automation`, `crates/cms` (trilinear destination CLUT / FOGRA39 ink-difference bound), `crates/color-transform`, `crates/color-ui`, and `crates/ui-contract`.
+- **Merged**: **two conflicts resolved cleanly (`crates/raster3d/src/raster.rs` and `crates/ui-contract/src/runtime/keys/input.rs`, 10 dual-modified files; `dropped_upstream = 0`, `lost_fork = 0`).** `crates/raster3d/src/raster.rs` takes upstream's 9-term `view_normal` interpolation while keeping fork iterator loops in `f32_corner` and `frag`; `crates/ui-contract/src/runtime/keys/input.rs` keeps `Strip::last_press_of` / `LastPressCounts` / `space_release_pending` alongside upstream's `digit_only` calculation.
+- **Fixed**: **removed five needless `&at` closure borrows in `crates/aaf/src/aaf/turnover.rs` (`7f0b3306fb`).** Resolved Rust `1.99.0` `clippy::needless_borrows_for_generic_args` on `map_err(at)` at lines 379, 395, 399, 406, and 444.
+- **Measured**: `craftlibs_design_lint` **103 passed (1 slow) / 0 skipped** (`90.47s`); `craftlibs_fork_tests` **6,634 passed / 3 skipped** + `craft-pages --features screen-testing --lib` **162 passed / 0 failed** (`678.37s`); `craftlibs_clippy` exit 0 (`10.6s`); `craftlibs_workspace_tests` **29,833 passed (10 slow) / 80 skipped / 0 failed** (`2,982.99s`).
+- See [Release Notes v1.3.1](https://github.com/ussoewwin/craft-libs/releases/tag/v1.3.1) for details.
+
 ## v1.3.0
 
 - **Release Notes:** [GitHub Release v1.3.0](https://github.com/ussoewwin/craft-libs/releases/tag/v1.3.0)

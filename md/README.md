@@ -3,19 +3,20 @@
 This directory holds the technical documentation and architecture specifications for the
 `craft-libs` repository.
 
-## Current state (2026-12-13, `v1.3.0`)
+## Current state (2026-12-14, `v1.3.1`)
 
 | Item | Value |
 |---|---|
-| Release | `v1.3.0` (on verified `3cbe523bb3` + `CHANGELOG.md` commit) |
-| Verified code | `3cbe523bb3dcc7461b4e6f5104c64636d7d0c568` (upstream `bb100acc47..048ccbe35b` merged at `3cbe523bb3`, behind 0 at merge; `457` commits, `515` files, `+20,869 / -2,235`) |
-| Suites | `103` design-lint / `6,459` fork (`2` skipped) + `162` `craft-pages` / clippy exit 0 / `29,506` workspace (`11` slow, `79` skipped) (`81.15s / 808.08s / 354.74s / 3040.38s`) |
-| Conflicts | `0` (`dropped_upstream = 0`, `lost_fork = 0`) |
-| Upstream alignment (`v1.3.0`) | `egui_fork::REV = dab3e05b3ee4636814834c5d846e12ebcf133dc6`, `winit = 60d49bec0ab21a0f085dd0f89587771d42fdeda4`, `FieldKind::Heading` rows in `EffectSpec::photoshop`, `Export As` `Scale` up to `7500 %` & `Metadata` `None`/`Copyright`, `WheelCarry` / `take_value_wheel` in `Select`; fork's Space activation, font-manager kana sample, `Select::with_space_activation`, and audio/atomic/print adaptations stay intact |
-| Pushed to | `fork/main` (`493418563a..3cbe523bb3`) |
+| Release | `v1.3.1` (on verified `7f0b3306fb` + `CHANGELOG.md` / `md/` commit) |
+| Verified code | `7f0b3306fb3cc14b74819aeee89247a341d8b837` (upstream `048ccbe35b..afab6167eb` merged at `b69e9ab275`, behind 0 at merge; `389` commits, `288` files, `+19,663 / -1,467`) |
+| Suites | `103` design-lint / `6,634` fork (`3` skipped) + `162` `craft-pages` / clippy exit 0 / `29,833` workspace (`10` slow, `80` skipped) (`90.47s / 678.37s / 10.6s / 2982.99s`) |
+| Conflicts | `2` (`crates/raster3d/src/raster.rs`, `crates/ui-contract/src/runtime/keys/input.rs`; `dropped_upstream = 0`, `lost_fork = 0`) |
+| Upstream alignment (`v1.3.1`) | `egui_fork::REV = dab3e05b3ee4636814834c5d846e12ebcf133dc6`, `winit = 60d49bec0ab21a0f085dd0f89587771d42fdeda4`, `view_normal` 9-term clipped-corner interpolation (`raster3d`), `digit_only` Alt-digit text ownership (`ui-contract`), `craft-aaf` turnover borrow cleanup; fork's Space activation, font-manager kana sample, `Select::with_space_activation`, and audio/atomic/print adaptations stay intact |
+| Pushed to | `fork/main` (`2f01e656d1..7f0b3306fb`) |
 
 ## Documents
 
+- [The 2026-12-14 v1.3.1 sync](2026-12-14-v131-merge.md): the merge of `048ccbe35b..afab6167eb` (`b69e9ab275`), 2 conflicts, 1 repair commit (`7f0b3306fb`), and 4-suite results.
 - [The 2026-12-13 v1.3.0 sync](2026-12-13-v130-merge.md): the merge of `bb100acc47..048ccbe35b` (`3cbe523bb3`), 0 conflicts, 15 dual-modified files, and 4-suite results.
 
 - [The 2026-12-09 v1.2.5 sync](2026-12-09-v125-merge.md): the merge of `d22f2af094..4583f8d7b6` (`28c66e846325`), 3 conflicts, 2 repair commits, and 4-suite results.
