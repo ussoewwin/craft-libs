@@ -288,9 +288,9 @@ Measured on 2026-11-27, on the review commit `ffbb41783`, MSVC x64, Windows:
 
 ---
 
-## 5. Automated Synchronization & Fork Preservation Protocol (Current `main` Status: `v1.3.1`)
+## 5. Automated Synchronization & Fork Preservation Protocol (Current `main` Status: `v1.3.3`)
 
-> **Branch note:** `storytold/craft-libs` retired `next` (see §8); both `upstream` and `fork` track `main` (`048ccbe35b..afab6167eb` merged at `b69e9ab275`, verified code `7f0b3306fb`, `10` dual-modified kept files). Automated sync runs through the `photocraft_sync` MCP server (`craftlibs_all` -> `photocraft_all`), deploys `~/.cargo/bin/photocraft-cli.exe` via `.old.<ts>.<pid>` rotation with sequential stdio JSON-RPC `fork_e2e` verification, falls back to `<merge>^1..<merge>` in release-note conflict scaffolds, runs the MCP/gap-closing test pack in `photocraft_targeted_tests`, and enforces all 25 PhotoCraft fork markers (including `selection_result_summary`, added 2026-12-16) across preflight, photocraft merge, job start, and release publish.
+> **Branch note:** `storytold/craft-libs` retired `next` (see §8); both `upstream` and `fork` track `main` (`afab6167eb..ba31c631cc` merged at `6ff21e50c1`, verified code `b095a51cf3`, `15` dual-modified kept files). Automated sync runs through the `photocraft_sync` MCP server (`craftlibs_all` -> `photocraft_all`), deploys `~/.cargo/bin/photocraft-cli.exe` via `.old.<ts>.<pid>` rotation with sequential stdio JSON-RPC `fork_e2e` verification, falls back to `<merge>^1..<merge>` in release-note conflict scaffolds, runs the MCP/gap-closing test pack in `photocraft_targeted_tests`, and enforces all 25 PhotoCraft fork markers (including `selection_result_summary`, added 2026-12-16) across preflight, photocraft merge, job start, and release publish.
 
 To guarantee that continuous synchronization with official upstream (`storytold/craft-libs:main`) never degrades, overwrites, or strips fork capabilities, automated integration tools must enforce the following non-negotiable policies:
 
@@ -305,7 +305,7 @@ To guarantee that continuous synchronization with official upstream (`storytold/
 3. **Conflict Resolution Review, One Hunk at a Time**:
    A conflict hunk carrying a known active fork identifier (`drop_dangling_relations`, `prune_controls`, `activate_on_space`, `with_space_activation`, `space_activates`, `ActivateKeys::Enter`, `PressRoute::Space`, `PressRoute::Free`, `!self.printers.is_empty()`, `KANA_SAMPLE`, `RowText`, `is_cjk_song`, `shown_name`, `localized_families`, `Layr`, `Mt16`, `Mt32`, `Mtrn`, `MTrn`, `scan_offsets`, `EOCD64`, `carry`) is a hunk to read, not one to resolve with `ours`. Each such hunk is resolved with both sides kept where they change different things, and with the fork's side only where the upstream change is already present or contradicts a fork rule. (`Record::os_reported` in `crates/ui-contract/src/runtime/windows.rs` was retired in `v1.2.3` `8f00aad601` in favor of upstream `follow_touch` / `injected::held_button`.)
 4. **Pre-Push MSVC Verification Gate**:
-   Prior to pushing synchronized commits to `fork/main` or tagging releases, `craftlibs_all` must pass all 4 stages under MSVC x64 (`v1.3.1` `7f0b3306fb` baseline: `craftlibs_design_lint` `103 passed`, `craftlibs_fork_tests` `6,634 + 162 passed`, `craftlibs_clippy` exit `0`, `craftlibs_workspace_tests` `29,833 passed (10 slow), 0 failed, 80 skipped`).
+   Prior to pushing synchronized commits to `fork/main` or tagging releases, `craftlibs_all` must pass all 4 stages under MSVC x64 (`v1.3.3` `b095a51cf3` baseline: `craftlibs_design_lint` `103 passed (1 slow), 0 skipped`, `craftlibs_fork_tests` `6,884 passed, 3 skipped` + `162` `craft-pages`, `craftlibs_clippy` exit `0`, `craftlibs_workspace_tests` `30,249 passed (9 slow), 80 skipped, 0 failed`).
 
 ---
 
