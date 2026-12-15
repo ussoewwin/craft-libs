@@ -7,7 +7,7 @@ This directory holds the technical documentation and architecture specifications
 
 | Item | Value |
 |---|---|
-| Release | `v1.3.3` (on verified `b095a51cf3` + `CHANGELOG.md` / `md/` commit) |
+| Release | `v1.3.3` (on verified `b095a51cf3` + `CHANGELOG.md` / `md/` commit `92411bc39d`; follows docs-only `v1.3.2` `a3dafe3d1d`) |
 | Verified code | `b095a51cf3d53ca53e1b82df53779aa5b6e87538` (upstream `afab6167eb..ba31c631cc` merged at `6ff21e50c1`, behind 0 at merge; `489` commits, `300` non-merge, `412` files, `+22,864 / -2,197`) |
 | Suites | `103` design-lint / `6,884` fork (`3` skipped) + `162` `craft-pages` / clippy exit 0 / `30,249` workspace (`9` slow, `80` skipped) (`80.61s / 1247.98s / 119.01s / 2050.37s`) |
 | Conflicts | `0` (`15` dual-modified files; `dropped_upstream = 0`, `lost_fork = 0`) |
