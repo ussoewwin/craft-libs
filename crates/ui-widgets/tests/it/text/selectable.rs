@@ -332,7 +332,7 @@ fn reopened_selectable_text_leaves_modified_escape_available() {
     let root = egui::ViewportInfo { focused: Some(false), ..Default::default() };
     windows.root_info(root.clone());
     windows.focus(child);
-    let binding = Binding::parse("Ctrl+Escape").expect("modified Escape chord");
+    let binding = Binding::parse("Cmd+Alt+Shift+Escape").expect("modified Escape chord");
     let catalog = AppCatalog::new(vec![CommandDef::new(OPEN, "Modified Escape", Scope::app()).with_default(binding)], 1).expect("catalog");
     windows.commands(CommandInput::new().catalog(catalog));
     windows.frame(vec![], vec![], show);
@@ -347,7 +347,7 @@ fn reopened_selectable_text_leaves_modified_escape_available() {
     let mut input = egui::RawInput::default();
     input.viewports.insert(ViewportId::ROOT, root);
     input.viewports.insert(child, windows.facts(child));
-    windows.send(child, vec![key_press(Key::Escape, Modifiers::CTRL)]);
+    windows.send(child, vec![key_press(Key::Escape, Modifiers::COMMAND | Modifiers::ALT | Modifiers::SHIFT)]);
     let _ = windows.ctx.run_ui(input, show);
     let fired = take_output(&windows.ctx).fired;
     assert_eq!(fired.iter().map(|fire| fire.command.id.as_str()).collect::<Vec<_>>(), [OPEN]);
