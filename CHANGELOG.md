@@ -1,3 +1,15 @@
+## v1.3.3
+
+- **Release Notes:** [GitHub Release v1.3.3](https://github.com/ussoewwin/craft-libs/releases/tag/v1.3.3)
+
+### 2026-12-15 - Upstream Main Merged (`afab6167eb..ba31c631cc`)
+
+- **Changed**: **upstream main is merged at behind 0 (`6ff21e50c1`), with post-merge trial alignment at `b095a51cf3`.** 489 upstream commits (300 non-merge; 412 files changed, `+22,864 / -2,197`) update `egui_fork::REV = 2bb73d8a200c75634e547460124e6ed1b280547f` (keeping `winit = 60d49bec0ab21a0f085dd0f89587771d42fdeda4`), `LINE_WEIGHT_RANGE = 0.0..=1000.0` / `Arrowheads::ARROW_WIDTH` (`0.1..=10_000.0`) / `ARROW_LENGTH` (`0.1..=50_000.0`) in `crates/draw`, shared `Mods::to_egui` platform modifier folding across `crates/keymap/src/egui.rs` and `crates/ui-contract/src/runtime/egui/injected.rs`, `craft-aaf`, `crates/raster3d`, `crates/ui-widgets`, and `crates/wordmodel`.
+- **Merged**: **clean merge (`0` conflicts, `15` dual-modified files; `dropped_upstream = 0`, `lost_fork = 0`).** Fork Space activation, font-manager kana sample / Japanese localized font-name ordering, `Select::with_space_activation`, and audio/atomic/print adaptations stay intact.
+- **Fixed**: **updated `reopened_selectable_text_leaves_modified_escape_available` in `crates/ui-widgets/tests/it/text/selectable.rs` to bind and send `Cmd+Alt+Shift+Escape` (`b095a51cf3`).** On Windows, `Keymap::with_reserved(craft_keymap::reserved::system(platform))` reserves `"Cmd+Escape"` (which `Ctrl+Escape` folds into), while focused `SelectableText` registers `Input::Text` where `TypingRule::PlainKeysWait` blocks `is_plain()` chords such as `Shift+Escape`; `Cmd+Alt+Shift+Escape` is unreserved on Windows, macOS, and Linux and non-plain, exercising `keys/input.rs:457` uniformly.
+- **Measured**: `craftlibs_design_lint` **103 passed (1 slow) / 0 skipped** (`80.61s`); `craftlibs_fork_tests` **6,884 passed / 3 skipped** + `craft-pages --features screen-testing --lib` **162 passed / 0 failed** (`1,247.98s`); `craftlibs_clippy` exit 0 (`119.01s`); `craftlibs_workspace_tests` **30,249 passed (9 slow) / 80 skipped / 0 failed** (`2,050.37s`).
+- See [Release Notes v1.3.3](https://github.com/ussoewwin/craft-libs/releases/tag/v1.3.3) for details.
+
 ## v1.3.1
 
 - **Release Notes:** [GitHub Release v1.3.1](https://github.com/ussoewwin/craft-libs/releases/tag/v1.3.1)

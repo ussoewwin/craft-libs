@@ -3,19 +3,20 @@
 This directory holds the technical documentation and architecture specifications for the
 `craft-libs` repository.
 
-## Current state (2026-12-14, `v1.3.1`)
+## Current state (2026-12-15, `v1.3.3`)
 
 | Item | Value |
 |---|---|
-| Release | `v1.3.1` (on verified `7f0b3306fb` + `CHANGELOG.md` / `md/` commit) |
-| Verified code | `7f0b3306fb3cc14b74819aeee89247a341d8b837` (upstream `048ccbe35b..afab6167eb` merged at `b69e9ab275`, behind 0 at merge; `389` commits, `288` files, `+19,663 / -1,467`) |
-| Suites | `103` design-lint / `6,634` fork (`3` skipped) + `162` `craft-pages` / clippy exit 0 / `29,833` workspace (`10` slow, `80` skipped) (`90.47s / 678.37s / 10.6s / 2982.99s`) |
-| Conflicts | `2` (`crates/raster3d/src/raster.rs`, `crates/ui-contract/src/runtime/keys/input.rs`; `dropped_upstream = 0`, `lost_fork = 0`) |
-| Upstream alignment (`v1.3.1`) | `egui_fork::REV = dab3e05b3ee4636814834c5d846e12ebcf133dc6`, `winit = 60d49bec0ab21a0f085dd0f89587771d42fdeda4`, `view_normal` 9-term clipped-corner interpolation (`raster3d`), `digit_only` Alt-digit text ownership (`ui-contract`), `craft-aaf` turnover borrow cleanup; fork's Space activation, font-manager kana sample, `Select::with_space_activation`, and audio/atomic/print adaptations stay intact (`crates/ui-shell` `StartAction::OpenRecent`/`RecentFile` keeps `0` diff for PhotoCraft's `prune_missing_recent` `8eff91c6b9`, and `crates/automation` / `crates/control` keep `0` diff for PhotoCraft's MCP/automation fork enhancements `9a7b90cf10`: `command_list` opacity/blend keywords, `layer.new.layer` `aboveClipGroup`, and `select.magicWand`/`paint.bucket` `closeGaps`, which live entirely in `photocraft`) |
-| Pushed to | `fork/main` (`2f01e656d1..7f0b3306fb`) |
+| Release | `v1.3.3` (on verified `b095a51cf3` + `CHANGELOG.md` / `md/` commit) |
+| Verified code | `b095a51cf3d53ca53e1b82df53779aa5b6e87538` (upstream `afab6167eb..ba31c631cc` merged at `6ff21e50c1`, behind 0 at merge; `489` commits, `300` non-merge, `412` files, `+22,864 / -2,197`) |
+| Suites | `103` design-lint / `6,884` fork (`3` skipped) + `162` `craft-pages` / clippy exit 0 / `30,249` workspace (`9` slow, `80` skipped) (`80.61s / 1247.98s / 119.01s / 2050.37s`) |
+| Conflicts | `0` (`15` dual-modified files; `dropped_upstream = 0`, `lost_fork = 0`) |
+| Upstream alignment (`v1.3.3`) | `egui_fork::REV = 2bb73d8a200c75634e547460124e6ed1b280547f`, `winit = 60d49bec0ab21a0f085dd0f89587771d42fdeda4`, `LINE_WEIGHT_RANGE = 0.0..=1000.0` / `ARROW_WIDTH` / `ARROW_LENGTH` (`craft-draw`), `Mods::to_egui` shared modifier conversion across `WindowHost::inject_click` / native menu fixtures (`crates/keymap/src/egui.rs`, `crates/ui-contract/src/runtime/egui/injected.rs`), `reopened_selectable_text_leaves_modified_escape_available` aligned with Windows reserved `Cmd+Escape` via `Cmd+Alt+Shift+Escape`; fork Space activation, font-manager kana sample / localized order rules, `Select::with_space_activation`, and audio/atomic/print adaptations stay intact |
+| Pushed to | `fork/main` (`a3dafe3d1d..b095a51cf3`) |
 
 ## Documents
 
+- [The 2026-12-15 v1.3.3 sync](2026-12-15-v133-merge.md): the merge of `afab6167eb..ba31c631cc` (`6ff21e50c1`), 0 conflicts, 1 repair commit (`b095a51cf3`), and 4-suite results.
 - [The 2026-12-14 v1.3.1 sync](2026-12-14-v131-merge.md): the merge of `048ccbe35b..afab6167eb` (`b69e9ab275`), 2 conflicts, 1 repair commit (`7f0b3306fb`), and 4-suite results.
 - [The 2026-12-13 v1.3.0 sync](2026-12-13-v130-merge.md): the merge of `bb100acc47..048ccbe35b` (`3cbe523bb3`), 0 conflicts, 15 dual-modified files, and 4-suite results.
 
