@@ -399,7 +399,7 @@ fn normalize_for_overlap(path: &Path) -> PathBuf {
 
 fn resolve_existing_prefix(path: &Path) -> PathBuf {
     if let Ok(canonical) = fs::canonicalize(path) {
-        return canonical;
+        return without_verbatim_prefix(canonical);
     }
     let mut suffix = Vec::new();
     let mut cursor = path;
@@ -411,11 +411,31 @@ fn resolve_existing_prefix(path: &Path) -> PathBuf {
             for part in suffix.into_iter().rev() {
                 canonical.push(part);
             }
-            return canonical;
+            return without_verbatim_prefix(canonical);
         }
         cursor = parent;
     }
     path.to_path_buf()
+}
+
+/// `fs::canonicalize` spells a Windows path verbatim (`\\?\`), which names the same directory but
+/// compares unequal to the plain spelling the caller passed; drop the prefix so a path reported
+/// back keeps the caller's spelling.
+#[cfg(target_os = "windows")]
+fn without_verbatim_prefix(path: PathBuf) -> PathBuf {
+    let raw = path.as_os_str().to_string_lossy();
+    if let Some(rest) = raw.strip_prefix(r"\\?\UNC\") {
+        return PathBuf::from(format!(r"\\{rest}"));
+    }
+    if let Some(rest) = raw.strip_prefix(r"\\?\") {
+        return PathBuf::from(rest);
+    }
+    path
+}
+
+#[cfg(not(target_os = "windows"))]
+fn without_verbatim_prefix(path: PathBuf) -> PathBuf {
+    path
 }
 
 #[cfg(target_os = "windows")]
