@@ -695,14 +695,15 @@ pub(super) fn shown_name(info: &Info, family: &str, language: &str, english: boo
     shown_localized(&info.localized, family, language, english)
 }
 
-/// The name shown for a family from its localized names: in a Japanese interface, always use the
-/// Japanese localized name regardless of the English font names preference.
+/// The name shown for a family from its localized names: in a Japanese or Korean interface, always use the
+/// localized name regardless of the English font names preference.
 fn shown_localized(localized: &[LocalizedName], family: &str, language: &str, english: bool) -> String {
     let primary = |tag: &str| tag.split(['-', '_']).next().unwrap_or(tag).to_ascii_lowercase();
     let is_ja = primary(language) == "ja";
-    // In a Japanese interface, Photoshop always lists Japanese font names in Japanese,
-    // regardless of the English font names preference. In other languages, English names preference decides.
-    if (!is_ja && english) || primary(language) == "en" {
+    let is_ko = primary(language) == "ko";
+    // In a Japanese or Korean interface, the font menus always list the fonts by their own names,
+    // regardless of the English font names preference (#10321). In other languages, the preference decides.
+    if (!is_ja && !is_ko && english) || primary(language) == "en" {
         return family.to_owned();
     }
     let exact = |n: &&LocalizedName| n.language.as_deref().is_some_and(|l| l.replace('_', "-").eq_ignore_ascii_case(&language.replace('_', "-")));
