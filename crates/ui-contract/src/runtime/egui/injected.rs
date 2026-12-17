@@ -190,9 +190,14 @@ impl Step {
     }
 
     /// Whether the step types into the focus: a key, text, a paste or an IME event. An input the application
-    /// withdrew drops it with the rest, since the document it would type into is another one.
+    /// withdrew drops it with the rest, since the document it would type into is another one. A key chord with the
+    /// command modifier held is a command for the application, not text for the document, so it does not type.
     fn types(&self) -> bool {
-        self.events.iter().any(|event| matches!(event, Event::Key { .. } | Event::Text(_) | Event::Paste(_) | Event::Ime(_)))
+        self.events.iter().any(|event| match event {
+            Event::Key { modifiers, .. } => !modifiers.command,
+            Event::Text(_) | Event::Paste(_) | Event::Ime(_) => true,
+            _ => false,
+        })
     }
 
     /// How a failure names the node the step addresses, when `tree` no longer has it. With no tree kept the node
