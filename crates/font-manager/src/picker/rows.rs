@@ -30,7 +30,7 @@ use craft_ui::runtime::pointer;
 
 use super::banner::FontPreviewBanner;
 use super::rank::{
-    FamilyInfos, Language, Listing, RankedRows, closed_list, emoji_family, host_rows, sample_choice, shown_name, style_faces, ui_list,
+    FamilyInfos, Language, Listing, RankedRows, closed_list, emoji_family, host_rows, sample_choice_auto, shown_name, style_faces, ui_list,
 };
 use super::{
     FamilyRow, FamilySet, FilterLayout, FontCase, FontClass, FontFigures, FontFilters, FontFormat, FontPicker, FontPickerKind, FontPickerSettings,
