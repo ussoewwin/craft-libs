@@ -175,18 +175,7 @@ impl Strip<'_> {
     /// already down is a repeat, as egui reads it, whatever the platform said.
     fn event(&self, batch: &mut Batch, alt: &mut AltTrack, consumed: &mut Vec<Key>, down: &[Key], event: KeyEvent, arrival: Arrival) -> bool {
         let at = arrival.at;
-        // A Space release ends a Space activation the focused stop held (`route::space_held`); the canvas's
-        // Space keeps its release, since that release ends its command. It waits for a press when the release comes in
-        // the pass before it, since the hook reads this pass's keys once. The modifiers down at the release do not
-        // matter: the press is what had to be bare, and a Shift pressed before the key came up must not leave the hold
-        // behind to fire on a later, unrelated Space.
-        if self.space_release_of(&event) {
-            batch.space_release_pending = true;
-        }
-        if matches!(event, KeyEvent::Clip { .. }) {
-            // A clipboard event stands for its chord's press, which types nothing.
-            batch.last_press = None;
-        }
+        self.note_event(batch, &event);
         match event {
             KeyEvent::Press { key, input, repeat, keypad_enter } => {
                 alt.other_key = true;
@@ -362,6 +351,21 @@ impl Strip<'_> {
                 true
             }
             _ => true,
+        }
+    }
+
+    /// Notes what an event does to the batch before the match: a Space release ends a Space activation the focused
+    /// stop held (`route::space_held`); the canvas's Space keeps its release, since that release ends its command. It
+    /// waits for a press when the release comes in the pass before it, since the hook reads this pass's keys once. The
+    /// modifiers down at the release do not matter: the press is what had to be bare, and a Shift pressed before the
+    /// key came up must not leave the hold behind to fire on a later, unrelated Space. A clipboard event stands for
+    /// its chord's press, which types nothing.
+    fn note_event(&self, batch: &mut Batch, event: &KeyEvent) {
+        if self.space_release_of(event) {
+            batch.space_release_pending = true;
+        }
+        if matches!(event, KeyEvent::Clip { .. }) {
+            batch.last_press = None;
         }
     }
 
