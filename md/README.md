@@ -3,16 +3,16 @@
 This directory holds the technical documentation and architecture specifications for the
 `craft-libs` repository.
 
-## Current state (2026-12-19, `v1.3.4` + the 2026-12-18 font-name cleanup; HEAD `f59cd08e953a`)
+## Current state (2026-12-19, `v1.3.4` + the 2026-12-18 font-name cleanup; verified `f59cd08e953a`)
 
 | Item | Value |
 |---|---|
-| Release | `v1.3.4` (`52a2f16e84`: `CHANGELOG.md`); `HEAD` adds `f59cd08e953a` (font-name cleanup: upstream `shown_name`) |
+| Release | `v1.3.4` (`52a2f16e84`: `CHANGELOG.md`); `main` adds `f59cd08e953a` (font-name cleanup: upstream `shown_name`), then docs-only commits |
 | Verified code | `f59cd08e953a211bc5f2419f90d3d6b53157367a` (upstream `e4c775e77d..c761a3a993` merged at `ae4ec10628`, behind 0 at merge; `43` files, `+3,239 / -336`; repairs `b59b6ad4b4`, `d9671b1eb8`, `071b52331b`) |
 | Suites | `103` design-lint / `7,257` fork (`3` skipped) + `172` `craft-pages` / clippy exit 0 / `31,474` workspace (`11` slow, `83` skipped) (`66.91s / 1711.3s / 344.04s / 3037.92s`) |
 | Conflicts | `0` (`0` dual-modified kept files; `dropped_upstream = 0`, `lost_fork = 0`) |
 | Upstream alignment (`v1.3.4`) | `egui_fork::REV = 2bb73d8a200c75634e547460124e6ed1b280547f`, `winit = 60d49bec0ab21a0f085dd0f89587771d42fdeda4`; `b59b6ad4b4` strips the Windows verbatim prefix in `resolve_existing_prefix` (`crates/nightly/src/validate.rs`), `d9671b1eb8` extended the Korean localized-name rule (superseded by `f59cd08e953a`), `071b52331b` ports upstream `639396c9`'s gradient overlay `parts.rs` add-band change; fork Space activation, font-manager kana sample / `localized_families` classification, `Select::with_space_activation`, and audio/atomic/print adaptations stay intact. Post-`v1.3.4` `f59cd08e953a` retires `shown_localized` for upstream `shown_name` (font names follow the English-font-names preference in every interface language, upstream photocraft `#10321`) |
-| Pushed to | `fork/main` (`b095a51cf3..f59cd08e953a`) |
+| Pushed to | `fork/main` (`b095a51cf3..f59cd08e953a`, then docs-only commits) |
 
 ## Documents
 

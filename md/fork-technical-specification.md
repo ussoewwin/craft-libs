@@ -426,6 +426,6 @@ references follow it.
   identically on the tree from before this round's changes, and the release gate runs the default
   features.
 
-> Paths reviewed `2026-12-19` against `v1.3.4` (`f59cd08e953a`). The paths in sections 6–8 above reflect what existed when those historical round notes were written; current workspace deltas are tracked in `md/2026-12-15-v133-merge.md`:
+> Paths reviewed `2026-12-19` against `v1.3.4` (`f59cd08e953a`). The paths in sections 6–8 above reflect what existed when those historical round notes were written; current workspace deltas are tracked in `CHANGELOG.md` (`v1.3.4`) and in `photocraft`'s `md/2026-12-18-merge-code-01-craft-libs.md`:
 > - `design/exceptions/craft-draw/bezier.toml` -> removed upstream when the exception site was removed
 > - `design/exceptions/craft-menu/mac.toml` -> removed upstream when the exception site was removed
