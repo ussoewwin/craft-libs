@@ -692,23 +692,13 @@ pub(super) fn regular_face(faces: &[FaceInfo]) -> Option<&FaceInfo> {
 
 /// The name shown for a family: its record in the interface language, else the family name.
 pub(super) fn shown_name(info: &Info, family: &str, language: &str, english: bool) -> String {
-    shown_localized(&info.localized, family, language, english)
-}
-
-/// The name shown for a family from its localized names: in a Japanese or Korean interface, always use the
-/// localized name regardless of the English font names preference.
-fn shown_localized(localized: &[LocalizedName], family: &str, language: &str, english: bool) -> String {
     let primary = |tag: &str| tag.split(['-', '_']).next().unwrap_or(tag).to_ascii_lowercase();
-    let is_ja = primary(language) == "ja";
-    let is_ko = primary(language) == "ko";
-    // In a Japanese or Korean interface, the font menus always list the fonts by their own names,
-    // regardless of the English font names preference (#10321). In other languages, the preference decides.
-    if (!is_ja && !is_ko && english) || primary(language) == "en" {
+    if english || primary(language) == "en" {
         return family.to_owned();
     }
     let exact = |n: &&LocalizedName| n.language.as_deref().is_some_and(|l| l.replace('_', "-").eq_ignore_ascii_case(&language.replace('_', "-")));
     let same_language = |n: &&LocalizedName| n.language.as_deref().is_some_and(|l| primary(l) == primary(language));
-    localized.iter().find(exact).or_else(|| localized.iter().find(same_language)).map_or_else(|| family.to_owned(), |n| n.name.clone())
+    info.localized.iter().find(exact).or_else(|| info.localized.iter().find(same_language)).map_or_else(|| family.to_owned(), |n| n.name.clone())
 }
 
 /// Whether a family name of the face is in Japanese.
@@ -1412,24 +1402,5 @@ pub(crate) mod tests {
         assert_eq!(classify("UD デジタル 教科書体", 0, NONE, false), Some(FontClass::Handwritten));
         assert_eq!(classify("HG創英角ﾎﾟｯﾌﾟ体", 0, NONE, false), Some(FontClass::Handwritten));
         assert_eq!(classify("MS Gothic 等幅", 0, NONE, false), Some(FontClass::Monospace));
-    }
-
-    #[trial]
-    fn a_japanese_interface_lists_japanese_family_names() {
-        use super::shown_localized;
-        use craft_font_catalog::LocalizedName;
-
-        let localized = vec![
-            LocalizedName { language: Some("ja".into()), name: "ＭＳ ゴシック".into() },
-            LocalizedName { language: Some("en".into()), name: "MS Gothic".into() },
-        ];
-
-        // In a Japanese interface, always Japanese regardless of the English font names preference:
-        assert_eq!(shown_localized(&localized, "MS Gothic", "ja", true), "ＭＳ ゴシック");
-        assert_eq!(shown_localized(&localized, "MS Gothic", "ja", false), "ＭＳ ゴシック");
-        // In other languages:
-        assert_eq!(shown_localized(&localized, "MS Gothic", "en", true), "MS Gothic");
-        assert_eq!(shown_localized(&localized, "MS Gothic", "en", false), "MS Gothic");
-        assert_eq!(shown_localized(&localized, "MS Gothic", "fr", true), "MS Gothic");
     }
 }
