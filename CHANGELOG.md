@@ -1,3 +1,15 @@
+## v1.3.4
+
+- **Release Notes:** [GitHub Release v1.3.4](https://github.com/ussoewwin/craft-libs/releases/tag/v1.3.4)
+
+### 2026-12-18 - Upstream Main Merged (`e4c775e77d..c761a3a993`)
+
+- **Changed**: **upstream main is merged (`ae4ec10628`, `43 files changed, 3,239 insertions(+), 336 deletions(-)`), with post-merge repairs at `b59b6ad4b4`, `d9671b1eb8` and `071b52331b`.** `egui_fork::REV = 2bb73d8a200c75634e547460124e6ed1b280547f`, `winit = 60d49bec0ab21a0f085dd0f89587771d42fdeda4`.
+- **Merged**: **clean merge (`0` conflicts, `0` dual-modified kept files).** Fork Space activation, font-manager kana sample / Japanese localized font-name ordering and the other fork features stay intact.
+- **Fixed**: **post-merge repairs (`b59b6ad4b4`, `d9671b1eb8`, `071b52331b`).** `b59b6ad4b4` strips the Windows verbatim prefix in `resolve_existing_prefix` (`crates/nightly/src/validate.rs`) so portable-copy validation reports the caller's plain path; `d9671b1eb8` makes `shown_localized` (`crates/font-manager/src/picker/rank.rs`) always list the localized Korean name in a Korean interface (the Japanese rule extended to Korean, for upstream photocraft #10321); `071b52331b` ports upstream `639396c9`'s gradient overlay `parts.rs` add-band change (the add band leaves out the start's surroundings, #17496).
+- **Measured**: `craftlibs_design_lint` **103 passed** (`59.34s`); `craftlibs_fork_tests` **7,257 passed / 3 skipped** + `craft-pages --features screen-testing --lib` **172 passed** (`466.52s`); `craftlibs_clippy` exit 0 (`21.78s`); `craftlibs_workspace_tests` **31,474 passed (10 slow) / 83 skipped / 0 failed** (`2,154.8s`).
+- See [Release Notes v1.3.4](https://github.com/ussoewwin/craft-libs/releases/tag/v1.3.4) for details.
+
 ## v1.3.3
 
 - **Release Notes:** [GitHub Release v1.3.3](https://github.com/ussoewwin/craft-libs/releases/tag/v1.3.3)
