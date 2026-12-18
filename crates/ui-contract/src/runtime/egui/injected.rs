@@ -187,6 +187,12 @@ impl Step {
             || self.events.iter().any(|event| matches!(event, Event::PointerMoved(_) | Event::PointerButton { .. } | Event::MouseWheel { .. }))
     }
 
+    /// Whether the step types into the focus: a key, text, a paste or an IME event. An input the application
+    /// withdrew drops it with the rest, since the document it would type into is another one.
+    fn types(&self) -> bool {
+        self.events.iter().any(|event| matches!(event, Event::Key { .. } | Event::Text(_) | Event::Paste(_) | Event::Ime(_)))
+    }
+
     /// How a failure names the node the step addresses, when `tree` no longer has it. With no tree kept the node
     /// counts as there.
     fn gone_node(&self, tree: Option<&AccessTree>) -> Option<&str> {
@@ -439,25 +445,29 @@ fn withdraw_flight(injected: &mut Injected, viewport: ViewportId, events: &mut V
 }
 
 /// Carries out a change of `viewport`'s input target before its pass `pass_nr`, which has the focus `focused`: the
-/// requests the change makes stale ([`Step::stale`]) leave the lane, and the rest stays queued. A stale step handed to
-/// the input whose pass has not run leaves `events` (the integration's preserved copy), what was held before it is
-/// held again, and the rest of its request goes with it. Once a step's pass has run, the rest of that request still
-/// runs (a click's own release, when its press opened a menu). Anything dropped counts as withdrawn; a node action
-/// dropped because its node is gone also names the node ([`take_gone`]).
+/// requests the change makes stale ([`Step::stale`]) leave the lane, and the rest stays queued. A withdrawal
+/// (`withdrawn`, the application's document or layout changed) also drops the steps that type into the focus: what
+/// they would type into is another document's. A stale step handed to the input whose pass has not run leaves
+/// `events` (the integration's preserved copy), what was held before it is held again, and the rest of its request
+/// goes with it. Once a step's pass has run, the rest of that request still runs (a click's own release, when its
+/// press opened a menu). Anything dropped counts as withdrawn; a node action dropped because its node is gone also
+/// names the node ([`take_gone`]).
 fn retarget(
     injected: &mut Injected,
     viewport: ViewportId,
     pass_nr: u64,
     focused: Option<Id>,
     tree: Option<&AccessTree>,
+    withdrawn: bool,
     events: &mut Vec<Event>,
 ) -> Option<StepId> {
     let lane = injected.lanes.get_mut(&viewport)?;
     let mut discard_held_pointer = None;
     let mut gone = None;
     let mut stale: Vec<u64> = Vec::new();
+    let drops = |step: &Step| step.stale(tree) || (withdrawn && step.types());
     let unrun = lane.flight.as_ref().is_some_and(|flight| flight.has_not_run(pass_nr));
-    if unrun && let Some(flight) = lane.flight.take_if(|flight| flight.step.stale(tree)) {
+    if unrun && let Some(flight) = lane.flight.take_if(|flight| drops(&flight.step)) {
         discard_held_pointer = flight.step.has_pointer().then(|| flight.step.id());
         gone = flight.step.gone_node(tree).map(str::to_owned);
         // A deferred pointer step is removed from H0's tagged buffer. An equal event
@@ -473,7 +483,7 @@ fn retarget(
     }
     let running = lane.running.filter(|request| !stale.contains(request));
     for step in &lane.queue {
-        if Some(step.request) != running && !stale.contains(&step.request) && step.stale(tree) {
+        if Some(step.request) != running && !stale.contains(&step.request) && drops(step) {
             gone = gone.or_else(|| step.gone_node(tree).map(str::to_owned));
             stale.push(step.request);
         }
@@ -541,10 +551,11 @@ pub(crate) fn input_hook(ctx: &Context, input: &mut egui::RawInput) -> HookInput
             input.hovered_files = hovered(&held.files);
         }
         if injected.lanes.get(&viewport).is_some_and(retargets) {
+            let withdrawn = injected.lanes.get(&viewport).is_some_and(|lane| lane.withdrawn);
             if let Some(lane) = injected.lanes.get_mut(&viewport) {
                 lane.withdrawn = false;
             }
-            discard_held_pointer = retarget(injected, viewport, pass_nr, focused, tree.as_ref(), &mut input.events);
+            discard_held_pointer = retarget(injected, viewport, pass_nr, focused, tree.as_ref(), withdrawn, &mut input.events);
         }
         let Some(lane) = injected.lanes.get_mut(&viewport) else { return false };
         if let Some(flight) = &mut lane.flight {

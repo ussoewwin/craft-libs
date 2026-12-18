@@ -255,6 +255,14 @@ struct RankKey {
     served: Vec<String>,
 }
 
+/// The Japanese Kana sample a font that draws it gets: the canonical five basic vowels.
+const KANA_SAMPLE: &str = "\u{3042}\u{3044}\u{3046}\u{3048}\u{304A}"; // "あいうえお"
+
+/// Whether a face gets the Japanese Kana sample: `drawn` draws the five basic vowels.
+fn has_kana_sample(drawn: &dyn Fn(&str) -> bool) -> bool {
+    drawn(KANA_SAMPLE)
+}
+
 impl FamilyInfos {
     /// The family data of `catalog` as it is now; build it again when the catalog's generation moves.
     pub fn of(catalog: &Catalog) -> FamilyInfos {
@@ -613,15 +621,26 @@ const SCRIPT_SAMPLES: [&str; 2] = [
 /// it, else its name, else the first of [`SCRIPT_SAMPLES`] it draws, else the first glyphs the face has (a symbol face,
 /// or a face without the sample's script); nothing when the face can't be read.
 pub(crate) fn sample_choice(sample: &str, shown: &str) -> impl Fn(&FaceBytes) -> String + Clone + Send + 'static {
-    let (sample, shown) = (sample.to_owned(), shown.to_owned());
-    move |face| draws(face, &sample, &shown).unwrap_or_default()
+    sample_choice_auto(sample, shown, false)
 }
 
-fn draws(face: &FaceBytes, sample: &str, shown: &str) -> Option<String> {
+/// The fork's automatic sample: `auto` is the picker's own sample word, so a face that draws the Kana sample gets it.
+pub(crate) fn sample_choice_auto(sample: &str, shown: &str, auto: bool) -> impl Fn(&FaceBytes) -> String + Clone + Send + 'static {
+    let (sample, shown) = (sample.to_owned(), shown.to_owned());
+    move |face| draws(face, &sample, &shown, auto).unwrap_or_default()
+}
+
+fn draws(face: &FaceBytes, sample: &str, shown: &str, auto: bool) -> Option<String> {
     let font = FontRef::from_index(&face.bytes, face.index).ok()?;
     let map = font.charmap();
     let inked = inked(&font);
     let drawn = |t: &str| t.chars().filter(|c| !c.is_whitespace()).all(|c| map.map(c).is_some_and(&inked));
+    // The fork's kana sample, taken after upstream's inked test: a face that draws kana is listed
+    // by what it draws, and a face with the codepoints but no ink is not. It is the automatic sample
+    // only: a host that names its preview text keeps it in every row.
+    if auto && has_kana_sample(&drawn) {
+        return Some(KANA_SAMPLE.to_owned());
+    }
     if drawn(sample) {
         return Some(sample.to_owned());
     }
@@ -637,21 +656,54 @@ fn draws(face: &FaceBytes, sample: &str, shown: &str) -> Option<String> {
         .mappings()
         .filter(|(_, glyph)| inked(*glyph))
         .filter_map(|(cp, _)| char::from_u32(cp))
-        .filter(|c| !c.is_whitespace() && !c.is_control())
+        .filter(|c| !c.is_whitespace() && !c.is_control() && !is_private_use(*c))
         .take(6)
         .collect();
     Some(first)
 }
 
+/// Whether `c` is in a private-use area: an icon a font's maker mapped there (a patched Nerd Font
+/// starts its character map with them), not a character a sample should stand for.
+fn is_private_use(c: char) -> bool {
+    matches!(c as u32, 0xE000..=0xF8FF | 0xF0000..=0xFFFFD | 0x100000..=0x10FFFD)
+}
+
 /// Whether a glyph of `font` has an outline, which is all the sample painter draws: a TrueType glyph with contours, or
-/// any glyph of a CFF face. A colour bitmap face (sbix, CBDT) maps its characters to glyphs without outlines.
-fn inked<'a>(font: &FontRef<'a>) -> impl Fn(GlyphId) -> bool + 'a {
+/// a glyph of a CFF face whose CharString draws something. A colour bitmap face (sbix, CBDT) maps its characters to
+/// glyphs without outlines, and CFF and CFF2 allow an empty CharString, so a mapped character is not a drawn one.
+fn inked<'a>(font: &'a FontRef<'a>) -> impl Fn(GlyphId) -> bool + 'a {
     let truetype = font.loca(None).ok().zip(font.glyf().ok());
-    let cff = font.cff().is_ok() || font.cff2().is_ok();
+    let cff = (font.cff().is_ok() || font.cff2().is_ok()).then_some(font);
     move |glyph| match &truetype {
         Some((loca, glyf)) => loca.get_glyf(glyph, glyf).ok().flatten().is_some(),
-        None => cff,
+        None => cff.is_some_and(|font| outlines(font, glyph)),
     }
+}
+
+/// Whether `font`'s glyph emits at least one drawing command: an empty CharString of a CFF face emits none, so a
+/// face with visible Latin glyphs and mapped but empty Kana ones keeps a sample that draws.
+fn outlines(font: &FontRef<'_>, glyph: GlyphId) -> bool {
+    struct Ink(bool);
+    impl skrifa::outline::OutlinePen for Ink {
+        fn move_to(&mut self, _: f32, _: f32) {
+            self.0 = true;
+        }
+        fn line_to(&mut self, _: f32, _: f32) {
+            self.0 = true;
+        }
+        fn quad_to(&mut self, _: f32, _: f32, _: f32, _: f32) {
+            self.0 = true;
+        }
+        fn curve_to(&mut self, _: f32, _: f32, _: f32, _: f32, _: f32, _: f32) {
+            self.0 = true;
+        }
+        fn close(&mut self) {}
+    }
+    let Some(outline) = font.outline_glyphs().get(glyph) else { return false };
+    let location = skrifa::instance::Location::default();
+    let settings = skrifa::outline::DrawSettings::unhinted(skrifa::instance::Size::unscaled(), &location);
+    let mut ink = Ink(false);
+    outline.draw(settings, &mut ink).is_ok() && ink.0
 }
 
 /// The upright face nearest weight 400.
@@ -691,7 +743,10 @@ fn east_asian_name(face: &FaceInfo) -> bool {
 /// A face's class, PANOSE and weight from its `OS/2` and `post` tables, as the catalog's scan recorded them.
 fn read_traits(face: &FaceInfo) -> Traits {
     let weight = face.weight_class.unwrap_or(400).clamp(1, 1000);
-    Traits { class: classify(&face.family, face.family_class, face.panose, face.fixed_pitch), panose: face.panose, weight }
+    // A Japanese face named only in Latin (`MS Mincho`) reads as its localized name does ('MS Mincho' in kana).
+    let class = classify(&face.family, face.family_class, face.panose, face.fixed_pitch)
+        .or_else(|| face.localized_families.iter().find_map(|n| classify(&n.name, face.family_class, face.panose, face.fixed_pitch)));
+    Traits { class, panose: face.panose, weight }
 }
 
 /// The JIS/Japan bit of `ulCodePageRange1`.
@@ -748,7 +803,7 @@ fn read_scripts(catalog: &Catalog, face: &FaceInfo, seen: &mut dyn FnMut(&[u8]))
     let thai = ['\u{0E01}', '\u{0E32}'].into_iter().all(&mapped);
     let scripts = [(FontScript::Latin, latin), (FontScript::EastAsian, east_asian), (FontScript::Japanese, japanese), (FontScript::Thai, thai)];
     let indic = INDIC_BLOCKS.into_iter().map(|(script, block)| {
-        let at = |offset: u32| char::from_u32(block + offset).is_some_and(&mapped);
+        let at = |offset: u32| char::from_u32(block + offset).is_some_and(mapped);
         (script, at(INDIC_KA) && at(INDIC_AA))
     });
     Some(scripts.into_iter().chain(indic).filter_map(|(script, covered)| covered.then_some(script)).collect())
@@ -955,6 +1010,28 @@ pub(super) fn class_of(catalog: &Catalog, family: &str) -> Option<FontClass> {
 /// Name fragments (lowercase) that mark a blackletter face; the tables have no class for it.
 const BLACKLETTER: [&str; 7] = ["fraktur", "blackletter", "black letter", "textura", "old english", "schwabacher", "rotunda"];
 
+fn is_cjk_boundary(c: char) -> bool {
+    matches!(
+        c,
+        '\u{3040}'..='\u{309F}'
+        | '\u{30A0}'..='\u{30FF}'
+        | '\u{31F0}'..='\u{31FF}'
+        | '\u{4E00}'..='\u{9FFF}'
+        | '\u{3400}'..='\u{4DBF}'
+        | '\u{F900}'..='\u{FAFF}'
+        | '\u{AC00}'..='\u{D7AF}'
+    )
+}
+
+/// A CJK Song (宋) serif's Latin name: a foundry-prefixed stem such as `STSong`, `STZhongsong` or `FZFangSong`.
+/// A bare English word that ends in `song` is not one — `WindSong` is a script family, and reading its ending as the
+/// Chinese serif marker filed a script face under Serif.
+fn is_cjk_song(word: &str) -> bool {
+    const FOUNDRIES: [&str; 9] = ["st", "fz", "hg", "hy", "df", "gb", "sim", "adobe", "noto"];
+    ["song", "songti", "sungti"].iter().any(|ending| word.len() > ending.len() && word.ends_with(ending))
+        && FOUNDRIES.iter().any(|prefix| word.starts_with(prefix))
+}
+
 /// Classify from the OS/2 `sFamilyClass` (high byte: the IBM class), the PANOSE digits, the
 /// `post` fixed-pitch flag and, last, the family name.
 pub(super) fn classify(family: &str, family_class: i16, panose: [u8; 10], fixed_pitch: bool) -> Option<FontClass> {
@@ -996,18 +1073,43 @@ pub(super) fn classify(family: &str, family_class: i16, panose: [u8; 10], fixed_
         }
     }
     // Last, the name.
-    if words.iter().any(|w| matches!(*w, "mono" | "monospace" | "monospaced" | "code" | "courier") || w.starts_with("consol")) {
+    if words.iter().any(|w| matches!(*w, "mono" | "monospace" | "monospaced" | "code" | "courier" | "等幅") || w.starts_with("consol"))
+        || has(&["等幅"])
+    {
         Some(FontClass::Monospace)
     } else if has(&["slab"]) {
         Some(FontClass::SlabSerif)
-    } else if has(&["sans", "grotesk", "grotesque", "gothic"]) {
+    } else if has(&["sans", "grotesk", "grotesque", "gothic", "ゴシック", "ｺﾞｼｯｸ", "meiryo", "メイリオ", "黑体", "黑體", "丸ゴシック"])
+    {
         Some(FontClass::SansSerif)
-    } else if has(&["serif", "roman", "garamond", "times", "bodoni", "baskerville", "caslon"]) {
+    } else if has(&["serif", "roman", "garamond", "times", "bodoni", "baskerville", "caslon", "mincho", "明朝", "宋体", "宋體"])
+        || name
+            .split(|c: char| !c.is_alphabetic() || is_cjk_boundary(c))
+            .any(|w| matches!(w, "sung" | "song" | "sungti" | "songti") || is_cjk_song(w))
+    {
         Some(FontClass::Serif)
-    } else if has(&["hand", "marker", "brush", "chalk"]) {
+    } else if has(&["hand", "marker", "brush", "chalk", "kyokasho", "教科書", "ポップ", "ﾎﾟｯﾌﾟ"])
+        || name.ends_with("poptai")
+        || name.split(|c: char| !c.is_alphabetic() || is_cjk_boundary(c)).any(|w| w == "poptai")
+    {
         Some(FontClass::Handwritten)
-    } else if has(&["script"]) {
+    } else if has(&["script", "gyosho", "行書", "kaisho", "楷書", "sousho", "草書", "reisho", "隷書", "kanteiryu", "勘亭流"]) {
         Some(FontClass::Script)
+    } else if name
+        .split(|c: char| !c.is_alphabetic() || is_cjk_boundary(c))
+        .any(|w| matches!(w, "hei" | "heiti") || w.ends_with("hei") || w.ends_with("heiti"))
+    {
+        // A `hei` (黑) name is a CJK sans serif, but a name that also carries a script marker is a script: this
+        // waits until after the script markers, so `Xhei Script` keeps Script and `SimHei` stays a sans.
+        Some(FontClass::SansSerif)
+    } else if name.split(|c: char| !c.is_alphabetic() || is_cjk_boundary(c)).any(|w| w == "pop") {
+        // A standalone `pop` is a rounded Japanese display face, not a script: after the script markers, so
+        // `Pop Script` keeps Script.
+        Some(FontClass::Handwritten)
+    } else if name.split(|c: char| !c.is_alphabetic() || is_cjk_boundary(c)).any(|w| matches!(w, "maru")) {
+        // A standalone `maru` is a round gothic, so a sans serif, but only after the handwritten
+        // and script markers: `Maru Script` and `Maru Hand` keep their own class.
+        Some(FontClass::SansSerif)
     } else {
         None
     }

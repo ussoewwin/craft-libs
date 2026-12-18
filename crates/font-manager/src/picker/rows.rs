@@ -943,6 +943,14 @@ fn preview_chips(ui: &mut egui::Ui, choices: PreviewChoices<'_, '_>, words: &Fon
     });
 }
 
+/// The text a row draws, and whether the picker chose it: a face that draws kana replaces the automatic
+/// sample, and a host's own text is kept as it is given.
+#[derive(Clone, Copy)]
+struct RowText<'a> {
+    text: &'a str,
+    auto: bool,
+}
+
 /// The sample of a family row: its text ([`row_text`]) in the regular face of `family` at `size.side × SAMPLE_EM`, in a
 /// band of the thumbnail side `size.side` as the banner's, named "{shown}: {text}" as the font manager names its
 /// samples, so the row keeps the family's name to itself; no face for a family the catalog lacks.
@@ -952,7 +960,7 @@ fn sample<'a>(
     infos: &'a FamilyInfos,
     family: &str,
     shown: &str,
-    text: &str,
+    text: RowText<'_>,
     size: Sample,
 ) -> FontSample<'a> {
     let text = row_text(at, catalog, infos, family, text, shown);
@@ -969,7 +977,7 @@ fn style_sample<'a>(
     infos: &'a FamilyInfos,
     (family, shown, style): (&str, &str, &str),
     face: &'a FaceInfo,
-    text: &str,
+    text: RowText<'_>,
     size: Sample,
 ) -> FontSample<'a> {
     let text = row_text(at, catalog, infos, family, text, shown);
@@ -979,11 +987,11 @@ fn style_sample<'a>(
 
 /// What `family`'s sample says ([`FamilyInfos::sample_text`]), chosen from what its regular face draws once the face is
 /// ready; `text` while it loads, when the sample shows nothing yet.
-fn row_text(at: &impl FacesCx, catalog: &Arc<Catalog>, infos: &FamilyInfos, family: &str, text: &str, shown: &str) -> String {
-    let Some(info) = infos.families.get(family) else { return text.to_owned() };
+fn row_text(at: &impl FacesCx, catalog: &Arc<Catalog>, infos: &FamilyInfos, family: &str, text: RowText<'_>, shown: &str) -> String {
+    let Some(info) = infos.families.get(family) else { return text.text.to_owned() };
     infos
-        .sample_text(family, text, || faces::chosen(at, catalog, Owner::Installed, &info.regular, (text, shown), sample_choice(text, shown)))
-        .unwrap_or_else(|| text.to_owned())
+        .sample_text(family, text.text, || faces::chosen(at, catalog, Owner::Installed, &info.regular, (text.text, shown), sample_choice_auto(text.text, shown, text.auto)))
+        .unwrap_or_else(|| text.text.to_owned())
 }
 
 /// The line of a host row: a face with its name as the sample in its own face, an action, or a notice that takes no
@@ -1213,6 +1221,8 @@ pub(super) fn popup<'a>(picker: &mut FontPicker<'a>, ui: &mut OverlayUi<'_>, cx:
     let banner_text = host_text.or((!plain).then_some(words.sample.as_str()));
     // Every row's sample is the banner's text: the host's text, else the sample word.
     let sample_text = host_text.unwrap_or(words.sample.as_str());
+    // The fallback sample word is the only text the picker chose itself.
+    let sample_auto = host_text.is_none();
     let name = words.list.clone();
     let mut stars: Vec<(String, bool)> = Vec::new();
     let mut over_rows = false;
@@ -1236,7 +1246,7 @@ pub(super) fn popup<'a>(picker: &mut FontPicker<'a>, ui: &mut OverlayUi<'_>, cx:
                 });
                 let label = words.preview_of.fill(&[("family", shown_name.as_str())]);
                 // What the family's row shows: the text, or its name or first glyphs when the face can't draw it.
-                let shown_text = row_text(faces_at, catalog, &infos, &banner_family, text, &shown_name);
+                let shown_text = row_text(faces_at, catalog, &infos, &banner_family, RowText { text, auto: sample_auto }, &shown_name);
                 FontPreviewBanner::new(label, &shown_name, &shown_text, face).on_white(on_white).show(ui);
             }
             if let Some(filters) = filters.as_mut() {
@@ -1330,7 +1340,16 @@ pub(super) fn popup<'a>(picker: &mut FontPicker<'a>, ui: &mut OverlayUi<'_>, cx:
                                     return line;
                                 }
                                 let names = (family.as_str(), shown.as_str(), face.style.as_str());
-                                let sample = style_sample(faces_at, catalog, &infos, names, face, sample_text, sample_size).on_white(on_white);
+                                let sample = style_sample(
+                                    faces_at,
+                                    catalog,
+                                    &infos,
+                                    names,
+                                    face,
+                                    RowText { text: sample_text, auto: sample_auto },
+                                    sample_size,
+                                )
+                                .on_white(on_white);
                                 line.cell_field(SAMPLE, sample, |_| {})
                             }
                             Slot::Family { row, open } => {
@@ -1360,7 +1379,16 @@ pub(super) fn popup<'a>(picker: &mut FontPicker<'a>, ui: &mut OverlayUi<'_>, cx:
                                 if size == ThumbSize::None {
                                     return line;
                                 }
-                                let sample = sample(faces_at, catalog, &infos, &row.family, &row.shown, sample_text, sample_size).on_white(on_white);
+                                let sample = sample(
+                                    faces_at,
+                                    catalog,
+                                    &infos,
+                                    &row.family,
+                                    &row.shown,
+                                    RowText { text: sample_text, auto: sample_auto },
+                                    sample_size,
+                                )
+                                .on_white(on_white);
                                 line.cell_field(SAMPLE, sample, |_| {})
                             }
                         });
