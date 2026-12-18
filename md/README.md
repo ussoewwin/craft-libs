@@ -3,19 +3,20 @@
 This directory holds the technical documentation and architecture specifications for the
 `craft-libs` repository.
 
-## Current state (2026-12-15, `v1.3.3`)
+## Current state (2026-12-19, `v1.3.4` + the 2026-12-18 font-name cleanup; HEAD `f59cd08e953a`)
 
 | Item | Value |
 |---|---|
-| Release | `v1.3.3` (on verified `b095a51cf3` + `CHANGELOG.md` / `md/` commit `92411bc39d`; follows docs-only `v1.3.2` `a3dafe3d1d`) |
-| Verified code | `b095a51cf3d53ca53e1b82df53779aa5b6e87538` (upstream `afab6167eb..ba31c631cc` merged at `6ff21e50c1`, behind 0 at merge; `489` commits, `300` non-merge, `412` files, `+22,864 / -2,197`) |
-| Suites | `103` design-lint / `6,884` fork (`3` skipped) + `162` `craft-pages` / clippy exit 0 / `30,249` workspace (`9` slow, `80` skipped) (`80.61s / 1247.98s / 119.01s / 2050.37s`) |
-| Conflicts | `0` (`15` dual-modified files; `dropped_upstream = 0`, `lost_fork = 0`) |
-| Upstream alignment (`v1.3.3`) | `egui_fork::REV = 2bb73d8a200c75634e547460124e6ed1b280547f`, `winit = 60d49bec0ab21a0f085dd0f89587771d42fdeda4`, `LINE_WEIGHT_RANGE = 0.0..=1000.0` / `ARROW_WIDTH` / `ARROW_LENGTH` (`craft-draw`), `Mods::to_egui` shared modifier conversion across `WindowHost::inject_click` / native menu fixtures (`crates/keymap/src/egui.rs`, `crates/ui-contract/src/runtime/egui/injected.rs`), `reopened_selectable_text_leaves_modified_escape_available` aligned with Windows reserved `Cmd+Escape` via `Cmd+Alt+Shift+Escape`; fork Space activation, font-manager kana sample / localized order rules, `Select::with_space_activation`, and audio/atomic/print adaptations stay intact |
-| Pushed to | `fork/main` (`a3dafe3d1d..b095a51cf3`) |
+| Release | `v1.3.4` (`52a2f16e84`: `CHANGELOG.md`); `HEAD` adds `f59cd08e953a` (font-name cleanup: upstream `shown_name`) |
+| Verified code | `f59cd08e953a211bc5f2419f90d3d6b53157367a` (upstream `e4c775e77d..c761a3a993` merged at `ae4ec10628`, behind 0 at merge; `43` files, `+3,239 / -336`; repairs `b59b6ad4b4`, `d9671b1eb8`, `071b52331b`) |
+| Suites | `103` design-lint / `7,257` fork (`3` skipped) + `172` `craft-pages` / clippy exit 0 / `31,474` workspace (`11` slow, `83` skipped) (`66.91s / 1711.3s / 344.04s / 3037.92s`) |
+| Conflicts | `0` (`0` dual-modified kept files; `dropped_upstream = 0`, `lost_fork = 0`) |
+| Upstream alignment (`v1.3.4`) | `egui_fork::REV = 2bb73d8a200c75634e547460124e6ed1b280547f`, `winit = 60d49bec0ab21a0f085dd0f89587771d42fdeda4`; `b59b6ad4b4` strips the Windows verbatim prefix in `resolve_existing_prefix` (`crates/nightly/src/validate.rs`), `d9671b1eb8` extended the Korean localized-name rule (superseded by `f59cd08e953a`), `071b52331b` ports upstream `639396c9`'s gradient overlay `parts.rs` add-band change; fork Space activation, font-manager kana sample / `localized_families` classification, `Select::with_space_activation`, and audio/atomic/print adaptations stay intact. Post-`v1.3.4` `f59cd08e953a` retires `shown_localized` for upstream `shown_name` (font names follow the English-font-names preference in every interface language, upstream photocraft `#10321`) |
+| Pushed to | `fork/main` (`b095a51cf3..f59cd08e953a`) |
 
 ## Documents
 
+- The 2026-12-18 `v1.3.4` sync (`e4c775e77d..c761a3a993` merged at `ae4ec10628`, 0 conflicts, repairs `b59b6ad4b4` / `d9671b1eb8` / `071b52331b`, and the 4-suite results) is recorded in `CHANGELOG.md` (`v1.3.4`) and in `photocraft`'s `md/2026-12-18-merge-code-01-craft-libs.md`; the post-release `f59cd08e953a` replaces the fork font-name override with upstream `shown_name`.
 - [The 2026-12-15 v1.3.3 sync](2026-12-15-v133-merge.md): the merge of `afab6167eb..ba31c631cc` (`6ff21e50c1`), 0 conflicts, 1 repair commit (`b095a51cf3`), and 4-suite results.
 - [The 2026-12-14 v1.3.1 sync](2026-12-14-v131-merge.md): the merge of `048ccbe35b..afab6167eb` (`b69e9ab275`), 2 conflicts, 1 repair commit (`7f0b3306fb`), and 4-suite results.
 - [The 2026-12-13 v1.3.0 sync](2026-12-13-v130-merge.md): the merge of `bb100acc47..048ccbe35b` (`3cbe523bb3`), 0 conflicts, 15 dual-modified files, and 4-suite results.
