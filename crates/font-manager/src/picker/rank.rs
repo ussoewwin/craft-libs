@@ -255,14 +255,6 @@ struct RankKey {
     served: Vec<String>,
 }
 
-/// The Japanese Kana sample a font that draws it gets: the canonical five basic vowels.
-const KANA_SAMPLE: &str = "\u{3042}\u{3044}\u{3046}\u{3048}\u{304A}"; // "あいうえお"
-
-/// Whether a face gets the Japanese Kana sample: `drawn` draws the five basic vowels.
-fn has_kana_sample(drawn: &dyn Fn(&str) -> bool) -> bool {
-    drawn(KANA_SAMPLE)
-}
-
 impl FamilyInfos {
     /// The family data of `catalog` as it is now; build it again when the catalog's generation moves.
     pub fn of(catalog: &Catalog) -> FamilyInfos {
@@ -362,6 +354,7 @@ impl FamilyInfos {
                     format: Some(info.format),
                     styles: info.styles,
                     recent: false,
+                    language_group: false,
                     emoji: false,
                     shown,
                 };
@@ -382,6 +375,7 @@ impl FamilyInfos {
                     format: None,
                     styles: 0,
                     recent: false,
+                    language_group: false,
                     emoji: false,
                 };
                 ranked.push((found.rank, row));
@@ -475,12 +469,13 @@ impl FamilyInfos {
         None
     }
 
-    /// While the list waits on reads (`pending`), runs the web build's inline read and asks for the retry.
-    fn advance_reads(&self, cx: &Cx<'_, FontPicker<'_>>, pending: bool) {
+    /// While the list waits on reads (`waits`: its rows, or only the language's group), keeps the repaint for finished
+    /// reads, runs the web build's inline read and asks for the retry.
+    fn advance_reads(&self, cx: &Cx<'_, FontPicker<'_>>, waits: bool) {
         if let Some(reads) = lock(&self.reads).as_ref() {
             reads.queue.reprioritize(|key, _| Some(if reads.needed.contains(key) { Priority::VISIBLE } else { Priority::BACKGROUND }));
         }
-        if pending
+        if waits
             && Runtime::current() == Runtime::Web
             && let Some(reads) = lock(&self.reads).as_mut()
         {
@@ -495,11 +490,11 @@ impl FamilyInfos {
         // left behind ask for nothing.
         // A list that needs no reads holds no repaint, so the queue does not keep the context.
         if let Some(reads) = lock(&self.reads).as_ref()
-            && (!pending || reads.waiting.is_empty())
+            && (!waits || reads.waiting.is_empty())
         {
             *lock(&reads.waker) = None;
         }
-        if pending && lock(&self.reads).as_ref().is_some_and(|reads| !reads.waiting.is_empty() && reads.queue.counts().running == 0) {
+        if waits && lock(&self.reads).as_ref().is_some_and(|reads| !reads.waiting.is_empty() && reads.queue.counts().running == 0) {
             craft_ui::runtime::frame::request_repaint_after(&cx.response.ctx, READ_RETRY.as_secs_f64());
         }
     }
@@ -544,6 +539,12 @@ impl FamilyInfos {
         self.families.get(family).map(|i| read_traits(&i.regular))
     }
 
+    /// How many of `families` the script reads held now show to cover `script`.
+    pub(super) fn held_covering<'f>(&self, families: impl IntoIterator<Item = &'f String>, script: FontScript) -> usize {
+        let scripts = lock(&self.scripts);
+        families.into_iter().filter(|family| scripts.get(*family).is_some_and(|held| held.contains(&script))).count()
+    }
+
     /// The scripts the family's regular face covers, read from its `cmap` on first use; none when the face can't be read.
     pub(super) fn scripts(&self, catalog: &Catalog, family: &str) -> Vec<FontScript> {
         if let Some(scripts) = lock(&self.scripts).get(family) {
@@ -554,17 +555,16 @@ impl FamilyInfos {
         scripts
     }
 
-    /// What a family's sample says, in its row and in the banner: `sample` when the family's regular face (`face`, as
-    /// the face registry loaded it) draws it, else its name, else the first of [`SCRIPT_SAMPLES`] it draws, else the
-    /// first glyphs the face has (a symbol face, or a face without the sample's script).
-    pub(super) fn sample_text(&self, family: &str, sample: &str, shown: &str, face: &FaceBytes, auto: bool) -> String {
+    /// What a family's sample says, in its row and in the banner, once `choose` has it ([`sample_choice`] of the
+    /// family's regular face): kept per family and sample.
+    pub(super) fn sample_text(&self, family: &str, sample: &str, choose: impl FnOnce() -> Option<String>) -> Option<String> {
         let key = (family.to_owned(), sample.to_owned());
         if let Some(text) = lock(&self.samples).get(&key) {
-            return text.clone();
+            return Some(text.clone());
         }
-        let text = draws(face, sample, shown, auto).unwrap_or_default();
+        let text = choose()?;
         lock(&self.samples).insert(key, text.clone());
-        text
+        Some(text)
     }
 }
 
@@ -609,17 +609,19 @@ const SCRIPT_SAMPLES: [&str; 2] = [
     "\u{623}\u{628}\u{62C}\u{62F} \u{647}\u{648}\u{632}",
 ];
 
-fn draws(face: &FaceBytes, sample: &str, shown: &str, auto: bool) -> Option<String> {
+/// What a face's sample says where `sample` is asked for in a family shown as `shown`: `sample` when the face draws
+/// it, else its name, else the first of [`SCRIPT_SAMPLES`] it draws, else the first glyphs the face has (a symbol face,
+/// or a face without the sample's script); nothing when the face can't be read.
+pub(crate) fn sample_choice(sample: &str, shown: &str) -> impl Fn(&FaceBytes) -> String + Clone + Send + 'static {
+    let (sample, shown) = (sample.to_owned(), shown.to_owned());
+    move |face| draws(face, &sample, &shown).unwrap_or_default()
+}
+
+fn draws(face: &FaceBytes, sample: &str, shown: &str) -> Option<String> {
     let font = FontRef::from_index(&face.bytes, face.index).ok()?;
     let map = font.charmap();
     let inked = inked(&font);
     let drawn = |t: &str| t.chars().filter(|c| !c.is_whitespace()).all(|c| map.map(c).is_some_and(&inked));
-    // The fork's kana sample, taken after upstream's inked test: a face that draws kana is listed
-    // by what it draws, and a face with the codepoints but no ink is not. It is the automatic sample
-    // only: a host that names its preview text keeps it in every row.
-    if auto && has_kana_sample(&drawn) {
-        return Some(KANA_SAMPLE.to_owned());
-    }
     if drawn(sample) {
         return Some(sample.to_owned());
     }
@@ -635,54 +637,21 @@ fn draws(face: &FaceBytes, sample: &str, shown: &str, auto: bool) -> Option<Stri
         .mappings()
         .filter(|(_, glyph)| inked(*glyph))
         .filter_map(|(cp, _)| char::from_u32(cp))
-        .filter(|c| !c.is_whitespace() && !c.is_control() && !is_private_use(*c))
+        .filter(|c| !c.is_whitespace() && !c.is_control())
         .take(6)
         .collect();
     Some(first)
 }
 
-/// Whether `c` is in a private-use area: an icon a font's maker mapped there (a patched Nerd Font
-/// starts its character map with them), not a character a sample should stand for.
-fn is_private_use(c: char) -> bool {
-    matches!(c as u32, 0xE000..=0xF8FF | 0xF0000..=0xFFFFD | 0x100000..=0x10FFFD)
-}
-
 /// Whether a glyph of `font` has an outline, which is all the sample painter draws: a TrueType glyph with contours, or
-/// a glyph of a CFF face whose CharString draws something. A colour bitmap face (sbix, CBDT) maps its characters to
-/// glyphs without outlines, and CFF and CFF2 allow an empty CharString, so a mapped character is not a drawn one.
-fn inked<'a>(font: &'a FontRef<'a>) -> impl Fn(GlyphId) -> bool + 'a {
+/// any glyph of a CFF face. A colour bitmap face (sbix, CBDT) maps its characters to glyphs without outlines.
+fn inked<'a>(font: &FontRef<'a>) -> impl Fn(GlyphId) -> bool + 'a {
     let truetype = font.loca(None).ok().zip(font.glyf().ok());
-    let cff = (font.cff().is_ok() || font.cff2().is_ok()).then_some(font);
+    let cff = font.cff().is_ok() || font.cff2().is_ok();
     move |glyph| match &truetype {
         Some((loca, glyf)) => loca.get_glyf(glyph, glyf).ok().flatten().is_some(),
-        None => cff.is_some_and(|font| outlines(font, glyph)),
+        None => cff,
     }
-}
-
-/// Whether `font`'s glyph emits at least one drawing command: an empty CharString of a CFF face emits none, so a
-/// face with visible Latin glyphs and mapped but empty Kana ones keeps a sample that draws.
-fn outlines(font: &FontRef<'_>, glyph: GlyphId) -> bool {
-    struct Ink(bool);
-    impl skrifa::outline::OutlinePen for Ink {
-        fn move_to(&mut self, _: f32, _: f32) {
-            self.0 = true;
-        }
-        fn line_to(&mut self, _: f32, _: f32) {
-            self.0 = true;
-        }
-        fn quad_to(&mut self, _: f32, _: f32, _: f32, _: f32) {
-            self.0 = true;
-        }
-        fn curve_to(&mut self, _: f32, _: f32, _: f32, _: f32, _: f32, _: f32) {
-            self.0 = true;
-        }
-        fn close(&mut self) {}
-    }
-    let Some(outline) = font.outline_glyphs().get(glyph) else { return false };
-    let location = skrifa::instance::Location::default();
-    let settings = skrifa::outline::DrawSettings::unhinted(skrifa::instance::Size::unscaled(), &location);
-    let mut ink = Ink(false);
-    outline.draw(settings, &mut ink).is_ok() && ink.0
 }
 
 /// The upright face nearest weight 400.
@@ -722,10 +691,7 @@ fn east_asian_name(face: &FaceInfo) -> bool {
 /// A face's class, PANOSE and weight from its `OS/2` and `post` tables, as the catalog's scan recorded them.
 fn read_traits(face: &FaceInfo) -> Traits {
     let weight = face.weight_class.unwrap_or(400).clamp(1, 1000);
-    // A Japanese face named only in Latin (`MS Mincho`) reads as its localized name does ('MS Mincho' in kana).
-    let class = classify(&face.family, face.family_class, face.panose, face.fixed_pitch)
-        .or_else(|| face.localized_families.iter().find_map(|n| classify(&n.name, face.family_class, face.panose, face.fixed_pitch)));
-    Traits { class, panose: face.panose, weight }
+    Traits { class: classify(&face.family, face.family_class, face.panose, face.fixed_pitch), panose: face.panose, weight }
 }
 
 /// The JIS/Japan bit of `ulCodePageRange1`.
@@ -782,7 +748,7 @@ fn read_scripts(catalog: &Catalog, face: &FaceInfo, seen: &mut dyn FnMut(&[u8]))
     let thai = ['\u{0E01}', '\u{0E32}'].into_iter().all(&mapped);
     let scripts = [(FontScript::Latin, latin), (FontScript::EastAsian, east_asian), (FontScript::Japanese, japanese), (FontScript::Thai, thai)];
     let indic = INDIC_BLOCKS.into_iter().map(|(script, block)| {
-        let at = |offset: u32| char::from_u32(block + offset).is_some_and(mapped);
+        let at = |offset: u32| char::from_u32(block + offset).is_some_and(&mapped);
         (script, at(INDIC_KA) && at(INDIC_AA))
     });
     Some(scripts.into_iter().chain(indic).filter_map(|(script, covered)| covered.then_some(script)).collect())
@@ -989,28 +955,6 @@ pub(super) fn class_of(catalog: &Catalog, family: &str) -> Option<FontClass> {
 /// Name fragments (lowercase) that mark a blackletter face; the tables have no class for it.
 const BLACKLETTER: [&str; 7] = ["fraktur", "blackletter", "black letter", "textura", "old english", "schwabacher", "rotunda"];
 
-fn is_cjk_boundary(c: char) -> bool {
-    matches!(
-        c,
-        '\u{3040}'..='\u{309F}'
-        | '\u{30A0}'..='\u{30FF}'
-        | '\u{31F0}'..='\u{31FF}'
-        | '\u{4E00}'..='\u{9FFF}'
-        | '\u{3400}'..='\u{4DBF}'
-        | '\u{F900}'..='\u{FAFF}'
-        | '\u{AC00}'..='\u{D7AF}'
-    )
-}
-
-/// A CJK Song (宋) serif's Latin name: a foundry-prefixed stem such as `STSong`, `STZhongsong` or `FZFangSong`.
-/// A bare English word that ends in `song` is not one — `WindSong` is a script family, and reading its ending as the
-/// Chinese serif marker filed a script face under Serif.
-fn is_cjk_song(word: &str) -> bool {
-    const FOUNDRIES: [&str; 9] = ["st", "fz", "hg", "hy", "df", "gb", "sim", "adobe", "noto"];
-    ["song", "songti", "sungti"].iter().any(|ending| word.len() > ending.len() && word.ends_with(ending))
-        && FOUNDRIES.iter().any(|prefix| word.starts_with(prefix))
-}
-
 /// Classify from the OS/2 `sFamilyClass` (high byte: the IBM class), the PANOSE digits, the
 /// `post` fixed-pitch flag and, last, the family name.
 pub(super) fn classify(family: &str, family_class: i16, panose: [u8; 10], fixed_pitch: bool) -> Option<FontClass> {
@@ -1052,43 +996,18 @@ pub(super) fn classify(family: &str, family_class: i16, panose: [u8; 10], fixed_
         }
     }
     // Last, the name.
-    if words.iter().any(|w| matches!(*w, "mono" | "monospace" | "monospaced" | "code" | "courier" | "等幅") || w.starts_with("consol"))
-        || has(&["等幅"])
-    {
+    if words.iter().any(|w| matches!(*w, "mono" | "monospace" | "monospaced" | "code" | "courier") || w.starts_with("consol")) {
         Some(FontClass::Monospace)
     } else if has(&["slab"]) {
         Some(FontClass::SlabSerif)
-    } else if has(&["sans", "grotesk", "grotesque", "gothic", "ゴシック", "ｺﾞｼｯｸ", "meiryo", "メイリオ", "黑体", "黑體", "丸ゴシック"])
-    {
+    } else if has(&["sans", "grotesk", "grotesque", "gothic"]) {
         Some(FontClass::SansSerif)
-    } else if has(&["serif", "roman", "garamond", "times", "bodoni", "baskerville", "caslon", "mincho", "明朝", "宋体", "宋體"])
-        || name
-            .split(|c: char| !c.is_alphabetic() || is_cjk_boundary(c))
-            .any(|w| matches!(w, "sung" | "song" | "sungti" | "songti") || is_cjk_song(w))
-    {
+    } else if has(&["serif", "roman", "garamond", "times", "bodoni", "baskerville", "caslon"]) {
         Some(FontClass::Serif)
-    } else if has(&["hand", "marker", "brush", "chalk", "kyokasho", "教科書", "ポップ", "ﾎﾟｯﾌﾟ"])
-        || name.ends_with("poptai")
-        || name.split(|c: char| !c.is_alphabetic() || is_cjk_boundary(c)).any(|w| w == "poptai")
-    {
+    } else if has(&["hand", "marker", "brush", "chalk"]) {
         Some(FontClass::Handwritten)
-    } else if has(&["script", "gyosho", "行書", "kaisho", "楷書", "sousho", "草書", "reisho", "隷書", "kanteiryu", "勘亭流"]) {
+    } else if has(&["script"]) {
         Some(FontClass::Script)
-    } else if name
-        .split(|c: char| !c.is_alphabetic() || is_cjk_boundary(c))
-        .any(|w| matches!(w, "hei" | "heiti") || w.ends_with("hei") || w.ends_with("heiti"))
-    {
-        // A `hei` (黑) name is a CJK sans serif, but a name that also carries a script marker is a script: this
-        // waits until after the script markers, so `Xhei Script` keeps Script and `SimHei` stays a sans.
-        Some(FontClass::SansSerif)
-    } else if name.split(|c: char| !c.is_alphabetic() || is_cjk_boundary(c)).any(|w| w == "pop") {
-        // A standalone `pop` is a rounded Japanese display face, not a script: after the script markers, so
-        // `Pop Script` keeps Script.
-        Some(FontClass::Handwritten)
-    } else if name.split(|c: char| !c.is_alphabetic() || is_cjk_boundary(c)).any(|w| matches!(w, "maru")) {
-        // A standalone `maru` is a round gothic, so a sans serif, but only after the handwritten
-        // and script markers: `Maru Script` and `Maru Hand` keep their own class.
-        Some(FontClass::SansSerif)
     } else {
         None
     }
@@ -1133,9 +1052,11 @@ pub(super) struct Language<'a> {
 }
 
 /// The rows the list shows for `listing` and whether Show Similar Fonts had a reference to compare with: recents
-/// first (when the query is empty and no filter is on), then in that same case, when `listing.emoji` asks for it, the
-/// installed emoji families in their order, then the matching families, the best match first and ties in the interface
-/// language's order. A list that is not `narrowed` has no filters, no recents and no emoji section.
+/// first (when the query is empty and no filter is on), then in that same case, under
+/// [`FontPickerSettings::language_fonts_first`], the families that cover the interface language's script, and when
+/// `listing.emoji` asks for it, the installed emoji families in their order, then the matching families, the best match
+/// first and ties in the interface language's order. A list that is not `narrowed` has no filters, no recents, no
+/// language group and no emoji section.
 pub(super) fn list(
     catalog: &Arc<Catalog>,
     infos: &FamilyInfos,
@@ -1143,12 +1064,13 @@ pub(super) fn list(
     language: &Language<'_>,
     narrowed: bool,
 ) -> (Vec<FamilyRow>, bool) {
-    let (rows, comparable, _) = list_with_read(catalog, infos, listing, language, narrowed, &|family, kind| {
+    let read = |family: &str, kind: ReadKind| {
         Some(match kind {
             ReadKind::Shape => FontRead::Shape(infos.shape(catalog, family)),
             ReadKind::Scripts => FontRead::Scripts(infos.scripts(catalog, family)),
         })
-    });
+    };
+    let (rows, comparable, _) = list_with_read(catalog, infos, listing, language, narrowed, &read, &|family| read(family, ReadKind::Scripts));
     (rows.families, comparable)
 }
 
@@ -1179,16 +1101,22 @@ pub(super) fn ui_list(
 ) -> (RankedRows, bool, bool) {
     infos.collect_reads(cx);
     let pending = Cell::new(false);
-    let (rows, comparable, _ranked_now) = list_with_read(catalog, infos, listing, language, true, &|family, kind| {
+    // The language's group grows as its reads finish: the list does not wait for it.
+    let group_waits = Cell::new(false);
+    let queued = |family: &str, kind: ReadKind, waits: &Cell<bool>| {
         let read = infos.queued_read(catalog, family, kind);
-        pending.set(pending.get() || read.is_none());
+        waits.set(waits.get() || read.is_none());
         read
-    });
+    };
+    let (rows, comparable, _ranked_now) =
+        list_with_read(catalog, infos, listing, language, true, &|family, kind| queued(family, kind, &pending), &|family| {
+            queued(family, ReadKind::Scripts, &group_waits)
+        });
     #[cfg(feature = "screen-testing")]
     if _ranked_now {
         craft_ui::runtime::memory::with_session::<Rankings, _>(&cx.response.ctx, rankings_id(), |count| count.0 += 1);
     }
-    infos.advance_reads(cx, pending.get());
+    infos.advance_reads(cx, pending.get() || group_waits.get());
     (rows, comparable, pending.get())
 }
 
@@ -1208,11 +1136,13 @@ pub(super) fn closed_list(
         *lock(&reads.waker) = None;
     }
     let pending = Cell::new(false);
-    let (rows, comparable, _) = list_with_read(catalog, infos, listing, language, true, &|family, kind| {
+    let read = |family: &str, kind: ReadKind| {
         let read = infos.cached_read(family, kind);
         pending.set(pending.get() || read.is_none());
         read
-    });
+    };
+    let (rows, comparable, _) =
+        list_with_read(catalog, infos, listing, language, true, &read, &|family| infos.cached_read(family, ReadKind::Scripts));
     (rows, comparable, pending.get())
 }
 
@@ -1223,6 +1153,7 @@ fn list_with_read(
     language: &Language<'_>,
     narrowed: bool,
     read: &impl Fn(&str, ReadKind) -> Option<FontRead>,
+    group_read: &impl Fn(&str) -> Option<FontRead>,
 ) -> (RankedRows, bool, bool) {
     let default_filters = FontFilters::default();
     let filters = if narrowed { listing.filters } else { &default_filters };
@@ -1306,16 +1237,39 @@ fn list_with_read(
         rows = emoji;
     }
     if browsing && let Some(settings) = settings {
-        let recent: Vec<FamilyRow> = settings
+        let mut first: Vec<FamilyRow> = settings
             .recent
             .iter()
             .take(settings.recent_limit)
             .filter_map(|f| rows.iter().find(|r| r.family == *f))
             .map(|r| FamilyRow { recent: true, emoji: false, ..r.clone() })
             .collect();
-        rows.splice(0..0, recent);
+        if settings.language_fonts_first {
+            first.extend(language_group(infos, &rows, listing.language, group_read));
+        }
+        rows.splice(0..0, first);
     }
     (RankedRows { families: rows, styles }, comparable, ranked_now)
+}
+
+/// The rows of `rows` whose family covers the script `language` is written in, in their order and marked as the
+/// language's group; none for a language written in Latin or in a script the picker does not read. A served family
+/// has no local face to read coverage from, so it is left out of the group. The script reads held are checked under
+/// one lock; `read` is called only for a family without one, which is left out while `read` gives nothing.
+fn language_group(infos: &FamilyInfos, rows: &[FamilyRow], language: &str, read: &impl Fn(&str) -> Option<FontRead>) -> Vec<FamilyRow> {
+    let Some(script) = FontScript::of_language(language) else { return Vec::new() };
+    // Whether each row's family covers the script; `None` while its read is not held.
+    let held: Vec<Option<bool>> = {
+        let scripts = lock(&infos.scripts);
+        rows.iter()
+            .map(|r| if infos.families.contains_key(&r.family) { scripts.get(&r.family).map(|held| held.contains(&script)) } else { Some(false) })
+            .collect()
+    };
+    rows.iter()
+        .zip(held)
+        .filter(|(r, held)| held.unwrap_or_else(|| matches!(read(&r.family), Some(FontRead::Scripts(scripts)) if scripts.contains(&script))))
+        .map(|(r, _)| FamilyRow { language_group: true, emoji: false, ..r.clone() })
+        .collect()
 }
 
 /// The host rows the list shows for `query`, as (group, row) in group order: every row for an empty query, else the
@@ -1366,41 +1320,4 @@ pub fn table_reads(catalog: &Catalog, face: &FaceInfo) -> (Option<*const u8>, Op
     let mut shape_from = None;
     let _ = read_shape(catalog, face, &mut |bytes| shape_from = Some(bytes.as_ptr()));
     (scripts_from, shape_from, scripts)
-}
-
-#[cfg(test)]
-pub(crate) mod tests {
-    use craft_ui::testing::trial;
-
-    fn maps(chars: &str) -> impl Fn(&str) -> bool + '_ {
-        move |text| text.chars().filter(|c| !c.is_whitespace()).all(|c| chars.contains(c))
-    }
-
-    #[trial]
-    fn a_kana_sample_needs_every_canonical_vowel() {
-        assert!(super::has_kana_sample(&maps(super::KANA_SAMPLE)));
-        assert!(!super::has_kana_sample(&maps("AaBbCc")), "a Latin-only face");
-        for missing in super::KANA_SAMPLE.chars() {
-            let partial: String = super::KANA_SAMPLE.chars().filter(|c| *c != missing).collect();
-            assert!(!super::has_kana_sample(&maps(&partial)), "without U+{:04X}", missing as u32);
-        }
-    }
-
-    #[trial]
-    fn classifies_japanese_and_cjk_families() {
-        use super::classify;
-        use crate::picker::FontClass;
-        const NONE: [u8; 10] = [0; 10];
-        assert_eq!(classify("MS Mincho", 0, NONE, false), Some(FontClass::Serif));
-        assert_eq!(classify("ＭＳ 明朝", 0, NONE, false), Some(FontClass::Serif));
-        assert_eq!(classify("Yu Gothic", 0, NONE, false), Some(FontClass::SansSerif));
-        assert_eq!(classify("游ゴシック", 0, NONE, false), Some(FontClass::SansSerif));
-        assert_eq!(classify("Meiryo", 0, NONE, false), Some(FontClass::SansSerif));
-        assert_eq!(classify("メイリオ", 0, NONE, false), Some(FontClass::SansSerif));
-        assert_eq!(classify("HG行書体", 0, NONE, false), Some(FontClass::Script));
-        assert_eq!(classify("HG正楷書体-PRO", 0, NONE, false), Some(FontClass::Script));
-        assert_eq!(classify("UD デジタル 教科書体", 0, NONE, false), Some(FontClass::Handwritten));
-        assert_eq!(classify("HG創英角ﾎﾟｯﾌﾟ体", 0, NONE, false), Some(FontClass::Handwritten));
-        assert_eq!(classify("MS Gothic 等幅", 0, NONE, false), Some(FontClass::Monospace));
-    }
 }
