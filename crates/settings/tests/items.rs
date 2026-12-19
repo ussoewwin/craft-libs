@@ -27,9 +27,10 @@ impl Settings for Web {
 fn settings_in_browser_items_survive_a_reload_and_an_oversized_save() {
     let items = MemoryItems::new();
     let files = LocalStorageFiles::over(Arc::new(items.clone()), CAP);
-    // Items are keyed by the path's text, which has the platform's separators.
+    // Items are keyed by the path's text with '/' separators on every platform (LocalStorageFiles::key),
+    // so the same path names the same item on Windows too.
     let path = PathBuf::from("/web").join("config.toml");
-    let key = path.to_string_lossy().into_owned();
+    let key = path.to_string_lossy().replace('\\', "/");
     let options = || OpenOptions::<Web>::new(Location::Dir(PathBuf::from("/web"))).files(Arc::new(files.clone()));
 
     let (mut store, _) = SettingsStore::<Web>::open_with(options());
