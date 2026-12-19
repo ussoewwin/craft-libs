@@ -1423,3 +1423,40 @@ pub fn table_reads(catalog: &Catalog, face: &FaceInfo) -> (Option<*const u8>, Op
     let _ = read_shape(catalog, face, &mut |bytes| shape_from = Some(bytes.as_ptr()));
     (scripts_from, shape_from, scripts)
 }
+
+#[cfg(test)]
+pub(crate) mod tests {
+    use craft_ui::testing::trial;
+
+    fn maps(chars: &str) -> impl Fn(&str) -> bool + '_ {
+        move |text| text.chars().filter(|c| !c.is_whitespace()).all(|c| chars.contains(c))
+    }
+
+    #[trial]
+    fn a_kana_sample_needs_every_canonical_vowel() {
+        assert!(super::has_kana_sample(&maps(super::KANA_SAMPLE)));
+        assert!(!super::has_kana_sample(&maps("AaBbCc")), "a Latin-only face");
+        for missing in super::KANA_SAMPLE.chars() {
+            let partial: String = super::KANA_SAMPLE.chars().filter(|c| *c != missing).collect();
+            assert!(!super::has_kana_sample(&maps(&partial)), "without U+{:04X}", missing as u32);
+        }
+    }
+
+    #[trial]
+    fn classifies_japanese_and_cjk_families() {
+        use super::classify;
+        use crate::picker::FontClass;
+        const NONE: [u8; 10] = [0; 10];
+        assert_eq!(classify("MS Mincho", 0, NONE, false), Some(FontClass::Serif));
+        assert_eq!(classify("ＭＳ 明朝", 0, NONE, false), Some(FontClass::Serif));
+        assert_eq!(classify("Yu Gothic", 0, NONE, false), Some(FontClass::SansSerif));
+        assert_eq!(classify("游ゴシック", 0, NONE, false), Some(FontClass::SansSerif));
+        assert_eq!(classify("Meiryo", 0, NONE, false), Some(FontClass::SansSerif));
+        assert_eq!(classify("メイリオ", 0, NONE, false), Some(FontClass::SansSerif));
+        assert_eq!(classify("HG行書体", 0, NONE, false), Some(FontClass::Script));
+        assert_eq!(classify("HG正楷書体-PRO", 0, NONE, false), Some(FontClass::Script));
+        assert_eq!(classify("UD デジタル 教科書体", 0, NONE, false), Some(FontClass::Handwritten));
+        assert_eq!(classify("HG創英角ﾎﾟｯﾌﾟ体", 0, NONE, false), Some(FontClass::Handwritten));
+        assert_eq!(classify("MS Gothic 等幅", 0, NONE, false), Some(FontClass::Monospace));
+    }
+}
