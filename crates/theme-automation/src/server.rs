@@ -9,6 +9,7 @@ use std::fmt;
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex, PoisonError};
 
+use craft_mcp::roots::display_path;
 use craft_theme::{ThemeDef, ThemeId};
 use rmcp::handler::server::router::tool::ToolRouter;
 use rmcp::handler::server::wrapper::Parameters;
@@ -275,7 +276,7 @@ impl Host for Gated<'_> {
 /// `{read_folder, write_folder}`, the shape every Craft app's `agent_folders` answers: the first read root and the
 /// write root, or `null`.
 fn folders_answer(info: &SessionInfo) -> Value {
-    let path = |roots: &[PathBuf]| roots.first().map(|root| root.display().to_string());
+    let path = |roots: &[PathBuf]| roots.first().map(|root| display_path(root).display().to_string());
     json!({ "read_folder": path(&info.read_roots), "write_folder": path(&info.write_roots) })
 }
 

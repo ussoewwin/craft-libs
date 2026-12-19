@@ -1,5 +1,6 @@
 //! Commands that only read.
 
+use craft_mcp::roots::display_path;
 use craft_theme::code::{self, SourceKind};
 use craft_theme::edit::Scope;
 use craft_theme::edit::{Key, Seed, base_diff, read};
@@ -95,7 +96,9 @@ pub(super) fn format_schema(_host: &mut dyn Host, _params: &Map<String, Value>) 
 /// `session.info`.
 pub(super) fn session_info(host: &mut dyn Host, _params: &Map<String, Value>) -> Result<Value, CommandError> {
     let info = host.info();
-    let paths = |roots: &[std::path::PathBuf]| roots.iter().map(|root| root.display().to_string()).collect::<Vec<_>>();
+    let paths = |roots: &[std::path::PathBuf]| {
+        roots.iter().map(|root| display_path(root).display().to_string()).collect::<Vec<_>>()
+    };
     Ok(json!({
         "route": info.route.as_str(),
         "reason": info.reason,
