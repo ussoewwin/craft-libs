@@ -1,3 +1,15 @@
+## v1.3.5
+
+- **Release Notes:** [GitHub Release v1.3.5](https://github.com/ussoewwin/craft-libs/releases/tag/v1.3.5)
+
+### 2026-12-19 - Upstream Main Merged (`0cc3e870ad..5e48e120e9`)
+
+- **Changed**: **upstream main is merged (`06181ffab4`, `1507 files changed, 111936 insertions(+), 17202 deletions(-)`), with post-merge repairs at `854854132a`, `d8ec622597`, `dc99d9fba8`, `2967e6ec5d`, `46820a1b6c`, `b9185b57ab` and `fd5a6023af`.** `egui_fork::REV = 327a96f97134fe6b677b902a02534d4583043c4c`, `winit = 60d49bec0ab21a0f085dd0f89587771d42fdeda4`. The range holds 1,197 upstream commits (887 non-merge).
+- **Merged**: **4 conflicts resolved (`crates/font-manager/src/picker/rank.rs`, `crates/font-manager/src/picker/rows.rs`, `crates/ui-contract/src/runtime/egui/injected.rs`, `crates/ui-contract/src/runtime/keys/input.rs`) and 21 dual-modified kept files.** The merge keeps upstream's file for each conflict and the fork's own code is re-applied on top in `854854132a`: the Japanese Kana sample and Japanese/CJK family classification (`rank.rs`, `rows.rs`, `sample_choice_auto`), the withdrawal rule that drops the keys a withdrawn input would have typed (`injected.rs`, `Step::types()`), and the bare Space release rule (`input.rs`, `space_release_pending`).
+- **Fixed**: **post-merge repairs (`854854132a`, `d8ec622597`, `dc99d9fba8`, `2967e6ec5d`, `46820a1b6c`, `b9185b57ab`, `fd5a6023af`).** `854854132a` re-applies the fork font-sample, withdrawal and Space-release code on upstream's API; `d8ec622597` completes the `sample_choice_auto` import in `rows.rs`; `dc99d9fba8` adapts the pen withdrawal trial to the fork rule; `2967e6ec5d` splits `note_event` / `last_press_of` in `keys/input.rs` (clippy cognitive complexity 31/30); `46820a1b6c` fixes the `linked.rs` needless borrow; `b9185b57ab` carries the post-merge Windows fixes (settings storage keys use `/`, theme-automation roots use `display_path`, `docs/color-tokens.md` is eol=lf); `fd5a6023af` makes the GNOME-list clipboard trial use a non-file URI.
+- **Measured**: `craftlibs_design_lint` **103 passed (1 slow) / 0 skipped** (`68.51s`); `craftlibs_fork_tests` **7,640 passed / 3 skipped** + `craft-pages --features screen-testing --lib` **173 passed / 0 failed** (`520.92s`); `craftlibs_clippy` exit 0 (`9.71s`); `craftlibs_workspace_tests` **32,597 passed (11 slow) / 83 skipped / 0 failed** (`2,360.24s`).
+- See [Release Notes v1.3.5](https://github.com/ussoewwin/craft-libs/releases/tag/v1.3.5) for details.
+
 ## v1.3.4
 
 - **Release Notes:** [GitHub Release v1.3.4](https://github.com/ussoewwin/craft-libs/releases/tag/v1.3.4)
