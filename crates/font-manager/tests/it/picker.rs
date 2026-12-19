@@ -607,6 +607,18 @@ fn classifies_japanese_and_cjk_families() {
     assert_eq!(FontClass::classify("Xhei Script", 0, NONE, false), Some(FontClass::Script));
 }
 
+#[trial]
+fn the_kana_sample_needs_every_canonical_vowel() {
+    use craft_font_manager::picker::gets_kana_sample;
+    let kana = "\u{3042}\u{3044}\u{3046}\u{3048}\u{304A}";
+    assert!(gets_kana_sample(kana));
+    assert!(!gets_kana_sample("AaBbCc"), "a Latin-only face");
+    for missing in kana.chars() {
+        let partial: String = kana.chars().filter(|c| *c != missing).collect();
+        assert!(!gets_kana_sample(&partial), "without U+{:04X}", missing as u32);
+    }
+}
+
 fn three_faces() -> Arc<Catalog> {
     catalog_of(&[epaint_default_fonts::HACK_REGULAR, epaint_default_fonts::UBUNTU_LIGHT, INTER_REGULAR])
 }

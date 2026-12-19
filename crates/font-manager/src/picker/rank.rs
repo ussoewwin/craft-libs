@@ -263,6 +263,13 @@ fn has_kana_sample(drawn: &dyn Fn(&str) -> bool) -> bool {
     drawn(KANA_SAMPLE)
 }
 
+/// Whether a face that draws `chars` gets the fork's Kana sample, for the picker trials.
+#[doc(hidden)]
+#[cfg(feature = "screen-testing")]
+pub fn gets_kana_sample(chars: &str) -> bool {
+    has_kana_sample(&|text: &str| text.chars().filter(|c| !c.is_whitespace()).all(|c| chars.contains(c)))
+}
+
 impl FamilyInfos {
     /// The family data of `catalog` as it is now; build it again when the catalog's generation moves.
     pub fn of(catalog: &Catalog) -> FamilyInfos {
