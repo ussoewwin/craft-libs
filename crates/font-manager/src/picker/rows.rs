@@ -990,7 +990,9 @@ fn style_sample<'a>(
 fn row_text(at: &impl FacesCx, catalog: &Arc<Catalog>, infos: &FamilyInfos, family: &str, text: RowText<'_>, shown: &str) -> String {
     let Some(info) = infos.families.get(family) else { return text.text.to_owned() };
     infos
-        .sample_text(family, text.text, || faces::chosen(at, catalog, Owner::Installed, &info.regular, (text.text, shown), sample_choice_auto(text.text, shown, text.auto)))
+        .sample_text(family, text.text, || {
+            faces::chosen(at, catalog, Owner::Installed, &info.regular, (text.text, shown), sample_choice_auto(text.text, shown, text.auto))
+        })
         .unwrap_or_else(|| text.text.to_owned())
 }
 
