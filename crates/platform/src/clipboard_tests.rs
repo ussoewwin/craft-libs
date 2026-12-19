@@ -480,8 +480,10 @@ fn a_gnome_list_reads_as_files_and_a_long_list_is_too_large() {
     let gnome = Flavor::new(GNOME_COPIED_FILES, b"copy\nfile:///tmp/a.svg\nfile:///tmp/b.png".to_vec());
     let files = held(std::slice::from_ref(&gnome)).read_files().unwrap().unwrap();
     assert_eq!(files, [PathBuf::from("/tmp/a.svg"), PathBuf::from("/tmp/b.png")]);
-    let remote = Flavor::new(URI_LIST, b"https://server/a.svg\r\n".to_vec());
-    assert_eq!(held(&[remote, gnome]).read_files().unwrap().unwrap().len(), 2);
+    let remote = Flavor::new(URI_LIST, b"file://server/a.svg\r\n".to_vec());
+    // Where a host other than localhost names a network path (Windows), the list names a file and the GNOME list is not read.
+    let with_remote = if cfg!(windows) { 1 } else { 2 };
+    assert_eq!(held(&[remote, gnome]).read_files().unwrap().unwrap().len(), with_remote);
     assert_eq!(ClipboardLimits::DEFAULT.files, 10_000);
     let list = |n: usize| (0..n).map(|i| format!("file:///tmp/f{i}.svg\r\n")).collect::<String>().into_bytes();
     assert_eq!(held(&[Flavor::new(URI_LIST, list(10_000))]).read_files().unwrap().unwrap().len(), 10_000);

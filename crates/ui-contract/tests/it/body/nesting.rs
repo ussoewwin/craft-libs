@@ -8,14 +8,25 @@ use craft_ui_test_kit::contract::Panel;
 use egui::{Ui, Vec2};
 use std::cell::Cell;
 
-/// Containers sixteen deep, rows inside stacks, show on a thread with a stack measured for this build: sixteen
-/// levels (a measuring run and a real run each) need just under 512 KiB in a Windows debug build - 400, 450 and
-/// 500 KiB overflow, and 512 KiB overflowed in four runs of five - so this runs at 640 KiB, which passed six runs
-/// of six. An optimised build needs far less; the bound is on the debug frames a test actually sees.
+/// Containers sixteen deep, rows inside stacks, show on a thread with a 512 KiB stack: their measuring runs and their
+/// real runs both stay within it.
 #[trial]
-fn sixteen_nested_containers_show_on_a_640_kib_stack() {
+fn sixteen_nested_containers_show_on_a_512_kib_stack() {
+    show_sixteen_deep_on(512);
+}
+
+/// In an unoptimized build the containers take about a tenth more stack on Windows than on Linux, so the 440 KiB they
+/// show in here leave Windows its 512 KiB.
+#[cfg(all(target_os = "linux", target_arch = "x86_64"))]
+#[trial]
+fn sixteen_nested_containers_show_on_a_440_kib_stack_on_linux() {
+    show_sixteen_deep_on(440);
+}
+
+/// Shows sixteen nested containers for two frames on a thread with a stack of `kib` KiB.
+fn show_sixteen_deep_on(kib: usize) {
     let reached = std::thread::Builder::new()
-        .stack_size(640 * 1024)
+        .stack_size(kib * 1024)
         .spawn(|| {
             let reached = Cell::new(0);
             let mut frames = Frames::new();
