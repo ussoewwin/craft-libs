@@ -1,3 +1,15 @@
+## v1.3.6
+
+- **Release Notes:** [GitHub Release v1.3.6](https://github.com/ussoewwin/craft-libs/releases/tag/v1.3.6)
+
+### 2026-12-20 - Upstream Main Merged (`299d1c0bc2..9445575783`)
+
+- **Changed**: **upstream main is merged (`4ee84199ce`, `314 files changed, 25354 insertions(+), 1182 deletions(-)`), with post-merge repairs at `8669a5ffd9` and `87000f695d`.** `egui_fork::REV = 600b52a40c0198f45567e3768eb359182aae7675`, `winit = 60d49bec0ab21a0f085dd0f89587771d42fdeda4`. The range holds 236 upstream commits (142 non-merge).
+- **Merged**: **3 conflicts resolved (`crates/font-manager/src/picker/rows.rs`, `crates/platform/src/clipboard_tests.rs`, `crates/ui-contract/tests/it/body/nesting.rs`) and 14 dual-modified kept files.** The merge keeps upstream's file for each conflict (theirs driver) and the fork's own code is re-applied on top in `8669a5ffd9`: `RowText { text, auto }` / `sample_choice_auto` combined with upstream's `unavailable` / `open` / `.chosen(item.row.selected)`, and the 640 KiB nesting stack bound over upstream's `show_sixteen_deep_on(kib)` helper (Linux-only 440 KiB trial kept). `clipboard_tests.rs` takes upstream's OS-aware expectation (`with_remote = 1` on Windows).
+- **Fixed**: **post-merge repairs (`8669a5ffd9`, `87000f695d`).** `8669a5ffd9` re-applies the fork font-sample code on upstream's API; `87000f695d` adapts the Windows trials to the fork's production behavior: the craft-settings items key keeps `/` separators (`LocalStorageFiles::key`), the theme-automation `agent_folders` roots keep `craft_mcp::roots::display_path` (no `\?\` prefix) — upstream `5af9ea2b61` had changed the trials to the raw platform forms.
+- **Measured**: `craftlibs_design_lint` **113 passed (1 slow) / 0 skipped** (`74.22s`); `craftlibs_fork_tests` **7,753 passed / 3 skipped** + `craft-pages --features screen-testing --lib` **174 passed / 0 failed** (`535.41s`); `craftlibs_clippy` exit 0 (`8.75s`); `craftlibs_workspace_tests` **32,939 passed (13 slow) / 83 skipped / 0 failed** (`2930.84s`).
+- See [Release Notes v1.3.6](https://github.com/ussoewwin/craft-libs/releases/tag/v1.3.6) for details.
+
 ## v1.3.5
 
 - **Release Notes:** [GitHub Release v1.3.5](https://github.com/ussoewwin/craft-libs/releases/tag/v1.3.5)
