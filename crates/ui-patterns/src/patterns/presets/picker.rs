@@ -351,6 +351,10 @@ pub struct PresetPicker<'a, K: Value + Eq + Hash + MemoProps + 'static> {
     /// resizes, and the next opening centres it again at the new size.
     #[prop(quantity = "points")]
     centered_size: Option<Vec2>,
+    /// Like `centered_size`, opens at this size while none is saved, except the initial opening stays aligned with its
+    /// anchor's start edge while subsequent openings (after a user resize) centre under the field.
+    #[prop(quantity = "points")]
+    start_size: Option<Vec2>,
     /// How the closed field takes its width, over the form's (a field that fills its cell where the form fills its
     /// selects): `Sizing::Content` keeps it as wide as its widest preset name, so the buttons after it in a narrow row
     /// keep their line (FilmCraft's Label Color Presets).
@@ -424,6 +428,7 @@ impl<'a, K: Value + Eq + Hash + MemoProps + 'static> PresetPicker<'a, K> {
             clear_part: self.clear_part.clone(),
             reset_part: self.reset_part,
             centered_size: self.centered_size,
+            start_size: self.start_size,
             face_sizing: self.face_sizing,
             automation_key: self.automation_key.clone(),
         }
@@ -491,6 +496,7 @@ impl<'a, K: Value + Eq + Hash + MemoProps + 'static> PresetPicker<'a, K> {
             clear_part: None,
             reset_part: None,
             centered_size: None,
+            start_size: None,
             face_sizing: None,
             automation_key: None,
         }
@@ -559,6 +565,7 @@ impl<'a, K: Value + Eq + Hash + MemoProps + 'static> PresetPicker<'a, K> {
             clear_part,
             reset_part,
             centered_size,
+            start_size,
             face_sizing,
             automation_key,
         } = self;
@@ -653,11 +660,19 @@ impl<'a, K: Value + Eq + Hash + MemoProps + 'static> PresetPicker<'a, K> {
             let popover = match (&face_edit, at) {
                 (Some(edit), _) => popover.opened_by(&edit.response).overlay(|overlay| {
                     let overlay = overlay.fit(crate::contract::Overlay::dropdown().fit);
-                    let overlay = match (centered_size, overlay.place.clone()) {
-                        (Some(size), Place::Anchored { anchor, .. }) => overlay
+                    let overlay = match (centered_size, start_size, overlay.place.clone()) {
+                        (Some(size), _, Place::Anchored { anchor, .. }) => overlay
                             .place(Place::anchored(anchor, Side::Below, Align::Center))
                             .opening_size(size)
                             .resize_from_start(resizable.is_some()),
+                        (None, Some(size), Place::Anchored { anchor, .. }) => {
+                            let align = if resizable.as_ref().is_some_and(|key| crate::contract::has_saved_placement_size(ui.ctx(), key)) {
+                                Align::Center
+                            } else {
+                                Align::Start
+                            };
+                            overlay.place(Place::anchored(anchor, Side::Below, align)).opening_size(size).resize_from_start(resizable.is_some())
+                        }
                         _ => overlay,
                     };
                     match floor {

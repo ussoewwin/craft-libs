@@ -29,6 +29,7 @@ mod window;
 
 pub(crate) use open::unshown;
 pub(crate) use pane::holds_pane_grip;
+pub use placement::has_saved_placement_size;
 pub(crate) use placement::{forget_drop, shown_placement};
 #[doc(hidden)]
 pub(crate) use regions::PartSlots;

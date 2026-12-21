@@ -63,6 +63,11 @@ pub(super) fn dropped_side(ctx: &Context, id: Id) -> Option<Side> {
     dropped.pos.and(dropped.side)
 }
 
+/// Whether a saved placement size exists for `key` (that is, the user has resized the layer).
+pub fn has_saved_placement_size(ctx: &Context, key: &SaveKey) -> bool {
+    MemoryStage::peek_saved::<Placement>(ctx, key).size.is_some()
+}
+
 /// Forgets where the user left the layer `id` in its last opening: a layer that resizes from its start edge and that the
 /// user cannot move calls it as it appears, also when it opens again during its exit fade, so each opening centres it
 /// on its anchor at its saved size.

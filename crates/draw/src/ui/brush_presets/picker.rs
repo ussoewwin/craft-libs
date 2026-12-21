@@ -498,6 +498,10 @@ pub struct BrushPresetPicker<'a, K: Value + Eq + Hash + MemoProps> {
     /// With `resizable`, the size the popover opens with while none is saved; it hangs centred under the field.
     #[prop(quantity = "points")]
     centered_size: Option<Vec2>,
+    /// Like `centered_size`, opens at this size while none is saved, except the initial opening stays aligned with its
+    /// anchor's start edge while subsequent openings (after a user resize) centre under the field.
+    #[prop(quantity = "points")]
+    start_size: Option<Vec2>,
     opened_at: Option<(Pos2, Bind<'a, bool>)>,
     /// The compact form: the popover shows only the head (Size, Hardness for round tips, the tip widget), without the
     /// search row, the gear or the browser.
@@ -548,6 +552,7 @@ impl<'a, K: Value + Eq + Hash + MemoProps> BrushPresetPicker<'a, K> {
             gear_rows: None,
             resizable: None,
             centered_size: None,
+            start_size: None,
             opened_at: None,
             compact: false,
             close_on_enter: false,
@@ -579,6 +584,7 @@ impl<'a, K: Value + Eq + Hash + MemoProps> BrushPresetPicker<'a, K> {
             gear_rows,
             resizable,
             centered_size,
+            start_size,
             mut opened_at,
             compact,
             close_on_enter,
@@ -760,6 +766,9 @@ impl<'a, K: Value + Eq + Hash + MemoProps> BrushPresetPicker<'a, K> {
             }
             if let Some(size) = centered_size {
                 picker = picker.centered_size(size);
+            }
+            if let Some(size) = start_size {
+                picker = picker.start_size(size);
             }
             if let Some(paint) = tip_paint.clone() {
                 picker = picker.face_thumb(paint);

@@ -65,7 +65,7 @@ pub use canvas_layer::{CanvasControl, CanvasLayer, publish_canvas_underlay};
 pub use body::scroll::{reset_scroll, scroll_extent, scroll_position};
 #[doc(hidden)]
 pub use body::{STRIP_BACK, STRIP_FORWARD};
-pub use body::{WindowKeys, pad_of};
+pub use body::{WindowKeys, has_saved_placement_size, pad_of};
 pub use collection::{
     ActivateOn, BarZoom, CollectionEvent, CollectionProps, CollectionResponse, ColumnAlign, ColumnEvent, ColumnKind, ColumnLayout, ColumnRemove,
     ColumnRequest, ColumnSort, ColumnSpec, ContextMenuRequest, DragPayload, DragPicture, DragScope, DragSelection, DropAt, DropKind, DropPayload,
