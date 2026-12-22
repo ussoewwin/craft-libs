@@ -1415,20 +1415,21 @@ fn show_end_group(ui: &mut Ui, bar: &BodyCx<'_>, end: EndGroup<'_>, held_apart: 
             let measuring = crate::runtime::measure::active(ui.ctx());
             // Only the real run holds the room: a measuring run that held it would widen a dialog sized from its content
             // to the room it was offered, pass after pass.
-            let prev = if held_apart && !wraps && !ui.is_sizing_pass() && !measuring {
-                let last = crate::runtime::memory::with_session(ui.ctx(), width_id, |width: &mut f32| *width);
+            let mut prev = 0.0_f32;
+            let mut placed_apart = false;
+            if held_apart && !wraps && !ui.is_sizing_pass() && !measuring {
+                prev = crate::runtime::memory::with_session(ui.ctx(), width_id, |width: &mut f32| *width);
                 let room = ui.max_rect().right() - ui.cursor().left();
                 let gap = ui.spacing().item_spacing.x;
-                let apart = room - last - gap;
-                if room.is_finite() && last > 0.0 && apart > 0.5 {
+                let apart = room - prev - gap;
+                if room.is_finite() && prev > 0.0 && apart > 0.5 {
                     let _ = crate::layout::place_in_flow(ui, Vec2::new(apart, 0.0));
+                    placed_apart = true;
                 }
-                last
-            } else {
-                0.0
-            };
+            }
             let content_width = Cell::new(0.0_f32);
-            Row::new().fill_width().align(align).wrap(wraps).show(ui, |ui, _| {
+            let row = if placed_apart { Row::new() } else { Row::new().fill_width() };
+            row.align(align).wrap(wraps).show(ui, |ui, _| {
                 body(ui);
                 content_width.set(ui.min_rect().width());
             });
