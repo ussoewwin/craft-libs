@@ -1,3 +1,15 @@
+## v1.3.7
+
+- **Release Notes:** [GitHub Release v1.3.7](https://github.com/ussoewwin/craft-libs/releases/tag/v1.3.7)
+
+### 2026-12-22 - Upstream Main Merged (`51f9512fe1..fc55f798b2`)
+
+- **Changed**: **upstream main is merged (`08ccd985da`, `367 files changed, 27661 insertions(+), 1595 deletions(-)`), with post-merge feature addition at `2488e26438`.** `egui_fork::REV = 600b52a40c0198f45567e3768eb359182aae7675`, `winit = 60d49bec0ab21a0f085dd0f89587771d42fdeda4`. The range holds 418 upstream commits (297 non-merge).
+- **Merged**: **clean merge (`0` conflicts, `6` dual-modified kept files: `CHANGELOG.md`, `Cargo.lock`, `crates/color-ui/src/ui/picker/channel.rs`, `crates/print/src/lib.rs`, `crates/ui-contract/src/primitives/mod.rs`, `crates/ui-contract/src/runtime/layout_memory.rs`; `dropped_upstream = 0`, `lost_fork = 0`).** Fork Space activation, font-manager kana sample / localized font ordering, and platform/clipboard adaptations stay intact.
+- **Added**: **`BrushPresetPicker::start_size` and `PresetPicker::start_size` backed by `craft_ui_contract::contract::has_saved_placement_size` (`2488e26438`).** Exposes `has_saved_placement_size(ctx, key)` from `crates/ui-contract/src/contract/body/placement.rs` (re-exported via `contract::body` and `contract`) so resizable preset pickers configured with `start_size(Vec2)` open start-aligned (`Align::Start`) at their opening size while unsaved (with room to grow vertically and `resize_from_start(true)`), and reopen centred (`Align::Center`) once the user has saved a resized placement.
+- **Measured**: `craftlibs_design_lint` **114 passed / 0 skipped** (`61.08s`); `craftlibs_fork_tests` **7,936 passed / 3 skipped** + `craft-pages --features screen-testing --lib` **178 passed / 0 failed** (`910.77s`); `craftlibs_clippy` exit 0 (`168.59s`); `craftlibs_workspace_tests` **33,373 passed (11 slow) / 84 skipped / 0 failed** (`3013.12s`).
+- See [Release Notes v1.3.7](https://github.com/ussoewwin/craft-libs/releases/tag/v1.3.7) for details.
+
 ## v1.3.6
 
 - **Release Notes:** [GitHub Release v1.3.6](https://github.com/ussoewwin/craft-libs/releases/tag/v1.3.6)
