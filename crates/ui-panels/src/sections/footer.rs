@@ -1412,9 +1412,10 @@ fn show_end_group(ui: &mut Ui, bar: &BodyCx<'_>, end: EndGroup<'_>, held_apart: 
         }
         EndGroup::Show { wraps } => {
             let width_id = crate::runtime::memory::sub(bar.id, "footer.end_width");
+            let measuring = crate::runtime::measure::active(ui.ctx());
             // Only the real run holds the room: a measuring run that held it would widen a dialog sized from its content
             // to the room it was offered, pass after pass.
-            if held_apart && !wraps && !ui.is_sizing_pass() && !crate::runtime::measure::active(ui.ctx()) {
+            let prev = if held_apart && !wraps && !ui.is_sizing_pass() && !measuring {
                 let last = crate::runtime::memory::with_session(ui.ctx(), width_id, |width: &mut f32| *width);
                 let room = ui.max_rect().right() - ui.cursor().left();
                 let gap = ui.spacing().item_spacing.x;
@@ -1422,11 +1423,23 @@ fn show_end_group(ui: &mut Ui, bar: &BodyCx<'_>, end: EndGroup<'_>, held_apart: 
                 if room.is_finite() && last > 0.0 && apart > 0.5 {
                     let _ = crate::layout::place_in_flow(ui, Vec2::new(apart, 0.0));
                 }
-            }
-            let shown = Row::new().fill_width().align(align).wrap(wraps).show(ui, |ui, _| body(ui));
-            if held_apart && !ui.is_sizing_pass() {
-                let width = shown.output.rect.width();
+                last
+            } else {
+                0.0
+            };
+            let content_width = Cell::new(0.0_f32);
+            Row::new().fill_width().align(align).wrap(wraps).show(ui, |ui, _| {
+                body(ui);
+                content_width.set(ui.min_rect().width());
+            });
+            if held_apart && !ui.is_sizing_pass() && !measuring {
+                // Wrapped lines give a narrower span than one unwrapped line; clear any saved width while wrapped so
+                // transitioning back to a single line never starves the row with a stale wrapped width.
+                let width = if wraps { 0.0 } else { content_width.get() };
                 crate::runtime::memory::with_session(ui.ctx(), width_id, |held: &mut f32| *held = width);
+                if !wraps && (width - prev).abs() > 0.5 {
+                    ui.ctx().request_repaint();
+                }
             }
         }
     }
