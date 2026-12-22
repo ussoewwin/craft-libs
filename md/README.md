@@ -7,12 +7,12 @@ This directory holds the technical documentation and architecture specifications
 
 | Item | Value |
 |---|---|
-| Release | `v1.3.7` (`CHANGELOG.md` + `md/README.md` docs-only commit after verified code commit `2488e26438`) |
+| Release | `v1.3.7` (`fd50d57643`: `CHANGELOG.md` + `md/README.md` docs-only commit after verified code commit `2488e26438`) |
 | Verified code | `2488e26438c9433940fc52546c9b0c4827d2ec7f` (upstream `51f9512fe1..fc55f798b2` merged at `08ccd985da`, behind 0 at merge; `367` files, `+27,661 / -1,595`; post-merge addition `2488e26438`) |
 | Suites | `114` design-lint / `7,936` fork (`3` skipped) + `178` `craft-pages` / clippy exit 0 / `33,373` workspace (`11` slow, `84` skipped) (`61.08s / 910.77s / 168.59s / 3013.12s`) |
 | Conflicts | `0` (`6` dual-modified kept files; `dropped_upstream = 0`, `lost_fork = 0`) |
 | Upstream alignment (`v1.3.7`) | `egui_fork::REV = 600b52a40c0198f45567e3768eb359182aae7675`, `winit = 60d49bec0ab21a0f085dd0f89587771d42fdeda4`; `08ccd985da` merges upstream `51f9512fe1..fc55f798b2`; `2488e26438` adds `has_saved_placement_size` (`crates/ui-contract/src/contract/body/placement.rs`) and `PresetPicker::start_size` / `BrushPresetPicker::start_size` so initial unsaved popovers open start-aligned (`Align::Start`) with resize headroom while reopens after resize centre on the field (`Align::Center`). |
-| Pushed to | `fork/main` (`2488e26438`) |
+| Pushed to | `fork/main` (`2488e26438`, then docs-only `fd50d57643`) |
 
 ## Documents
 
