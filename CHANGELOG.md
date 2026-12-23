@@ -1,3 +1,15 @@
+## v1.3.8
+
+- **Release Notes:** [GitHub Release v1.3.8](https://github.com/ussoewwin/craft-libs/releases/tag/v1.3.8)
+
+### 2026-12-24 - Upstream Main Merged (`55a005a043..c3fb99ac7c`)
+
+- **Changed**: **upstream main is merged (`f8d37e8ebe`, `962 files changed, 76749 insertions(+), 7309 deletions(-)`), with post-merge stack-frame repair at `620122c825`.** `egui_fork::REV = 3825167ffcd80f99c1c72993f084d7cd86c50ba9`, `winit = 60d49bec0ab21a0f085dd0f89587771d42fdeda4`. The range holds 911 upstream commits (686 non-merge).
+- **Merged**: **3 conflicts resolved (`crates/ui-contract/tests/it/body/nesting.rs`, `crates/ui-panels/src/rails/flyout.rs`, `crates/ui-panels/src/sections/footer.rs`) and 25 dual-modified kept files (`dropped_upstream = 0`, `lost_fork = 0`).** Took upstream's 448/512 KiB nesting stack trials (`nesting.rs`) and probe-based `FooterBar` layout (`footer.rs`), and combined upstream's `Input` import with fork `KeyUse::of(Input::Pointer).with_space_activation()` (`flyout.rs`).
+- **Fixed**: **boxed recursive frame state off the stack in `craft-ui-contract` (`620122c825`).** Heap-allocated `Env::install_boxed` / `restore_boxed`, `MemoryStage`, `CxCore`, `Pass`, `Cx`, `BodyRun`, and `BodyCx` behind `#[inline(never)]` helpers across `crates/ui-contract/src/runtime/env.rs`, `contract/run.rs`, `contract/run/typed.rs`, `contract/body/hooks.rs`, and `layout/body.rs` so sixteen nested containers fit inside the upstream 448 KiB stack bound on Windows unoptimized debug builds.
+- **Measured**: `craftlibs_design_lint` **115 passed (1 slow) / 0 skipped** (`134.70s`); `craftlibs_fork_tests` **8,388 passed / 3 skipped** + `craft-pages --features screen-testing --lib` **179 passed / 0 failed** (`1,854.05s`); `craftlibs_clippy` exit 0 (`401.98s`); `craftlibs_workspace_tests` **34,384 passed (16 slow) / 84 skipped / 0 failed** (`6,219.74s`).
+- See [Release Notes v1.3.8](https://github.com/ussoewwin/craft-libs/releases/tag/v1.3.8) for details.
+
 ## v1.3.7
 
 - **Release Notes:** [GitHub Release v1.3.7](https://github.com/ussoewwin/craft-libs/releases/tag/v1.3.7)
