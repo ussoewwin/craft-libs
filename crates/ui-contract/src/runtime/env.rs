@@ -1273,6 +1273,7 @@ impl Env {
 
     /// A child entry that changes layer-local fields only (arena, item, row, roving, grid, scroll owner,
     /// view scale, ink): the key carries over, because none of its inputs change.
+    #[inline(never)]
     pub(crate) fn derive_local(&self, f: impl FnOnce(&mut Scoped)) -> Env {
         let mut scoped = (*self.scoped).clone();
         f(&mut scoped);
@@ -1306,6 +1307,20 @@ impl Env {
         let node = stack::node_id(ui);
         let previous = PerViewport::<ViewportEnvs>::with(ui.ctx(), viewport, |envs| envs.entries.insert(node, env));
         Installed { viewport, node, previous }
+    }
+
+    /// Heap-allocated variant of [`Self::install_for`] so recursive container frames keep only a pointer while children run.
+    #[inline(never)]
+    pub(crate) fn install_boxed(ui: &Ui, env: Env) -> Box<Option<Installed>> {
+        Box::new(Some(Self::install_for(ui, env)))
+    }
+
+    /// Heap-allocated variant of [`Self::restore`].
+    #[inline(never)]
+    pub(crate) fn restore_boxed(ctx: &Context, slot: &mut Option<Installed>) {
+        if let Some(installed) = slot.take() {
+            Self::restore(ctx, installed);
+        }
     }
 
     /// Runs `body` in `ui` with `env` installed for it, and puts back what the install replaced, also when `body`

@@ -1543,9 +1543,9 @@ impl BodyHooks<'_> {
     fn sweep(&mut self, pass: &mut dyn ContainerPass<'_>, at: &Measuring<'_, '_>, (layer, rect): (areas::LayerKey, Rect), values: &AppValues) {
         let ctx = at.ui.ctx();
         let mut measure_ui = measure_ui(ctx, pass.core().id, layer, rect);
-        let installed = Env::install_for(&measure_ui, at.env.clone());
+        let mut installed = Env::install_boxed(&measure_ui, at.env.clone());
         self.content_in(pass, &mut measure_ui, at.env, values);
-        Env::restore(ctx, installed);
+        Env::restore_boxed(ctx, &mut installed);
     }
 
     /// Closes the measuring run: the records of what the regions took, the reach of a content-sized body's rows, and
@@ -2211,19 +2211,18 @@ impl BodyHooks<'_> {
         }));
     }
 
-    /// B3: the body region, on the body layer when the container transforms its body.
     #[expect(clippy::expect_used, reason = "the label step sets the body env before the body step")]
-    // Kept out of `content_in`: opt-level 2 inlines it there, so the header's and footer's locals would stay on the stack
-    // while the body's children run.
     #[inline(never)]
-    fn body_step(&mut self, comp: &mut dyn ContainerView, ui: &mut Ui, env: &Env, core: &mut CxCore<'_>, plan: &mut BodyPlan<'_>) {
-        let props = plan.props;
+    fn body_step_args<'r, 'p: 'r>(
+        &self,
+        plan: &'r mut BodyPlan<'p>,
+        props: &'p ContainerProps,
+        env: &Env,
+        core: &'r mut CxCore<'_>,
+        reveal_clip: Option<Rect>,
+    ) -> (Box<BodyRun<'r>>, Box<BodyCx<'r>>) {
         let body_env = plan.body_env.as_ref().expect("the label step ran");
-        let reveal_clip = (plan.animated && self.presence.t < 1.0).then(|| {
-            let body_rect = plan.body_rect;
-            Rect::from_min_max(body_rect.min, Pos2::new(body_rect.max.x, body_rect.min.y + self.body_height() * self.presence.t))
-        });
-        let run = BodyRun {
+        let run = Box::new(BodyRun {
             ctx: &plan.ctx,
             id: plan.id,
             body_id: plan.body_id,
@@ -2240,10 +2239,10 @@ impl BodyHooks<'_> {
             env: body_env,
             reveal_clip,
             view_clip: props.scroll_owner && props.transform.is_none(),
-        };
+        });
         let body_rect = plan.body_rect;
         let share = plan.share(false);
-        let mut bcx = BodyCx::new(
+        let bcx = Box::new(BodyCx::new(
             plan.body_id,
             body_env.view(),
             plan.resolved,
@@ -2253,14 +2252,34 @@ impl BodyHooks<'_> {
             plan.gate.as_mut(),
             Some(share),
             plan.id,
-        );
+        ));
+        (run, bcx)
+    }
+
+    /// B3: the body region, on the body layer when the container transforms its body.
+    // Kept out of `content_in`: opt-level 2 inlines it there, so the header's and footer's locals would stay on the stack
+    // while the body's children run.
+    #[inline(never)]
+    fn body_step(&mut self, comp: &mut dyn ContainerView, ui: &mut Ui, env: &Env, core: &mut CxCore<'_>, plan: &mut BodyPlan<'_>) {
+        let props = plan.props;
+        let reveal_clip = (plan.animated && self.presence.t < 1.0).then(|| {
+            let body_rect = plan.body_rect;
+            Rect::from_min_max(body_rect.min, Pos2::new(body_rect.max.x, body_rect.min.y + self.body_height() * self.presence.t))
+        });
+        let body_rect = plan.body_rect;
+        let rect = plan.rect;
+        let transform = props.transform;
+        let root_sense = core.root_sense;
+        let (run, mut bcx) = self.body_step_args(plan, props, env, core, reveal_clip);
         let mut bars = Vec2::ZERO;
         let mut end = |ui: &mut Ui, bcx: &mut BodyCx<'_>| comp.fill_body_end(ui, bcx);
-        self.body_size = match props.transform {
-            Some(transform) => self.run_transformed(&run, ui, (transform, core.root_sense, plan.rect, body_rect), &mut bcx, &mut bars, &mut end),
+        self.body_size = match transform {
+            Some(transform) => self.run_transformed(&run, ui, (transform, root_sense, rect, body_rect), &mut bcx, &mut bars, &mut end),
             None => self.run_body(&run, ui, body_rect, &mut bcx, &mut bars, &mut end),
         };
-        plan.close = plan.close.or(bcx.close_requested());
+        let close = bcx.close_requested();
+        drop((bcx, run));
+        plan.close = plan.close.or(close);
         plan.bars_inset = bars;
     }
 
@@ -2308,7 +2327,7 @@ impl BodyHooks<'_> {
         end: &mut dyn FnMut(&mut Ui, &mut BodyCx<'_>),
     ) -> Option<Vec2> {
         let mut body_ui = body_ui(run, parent, at);
-        let installed = Env::install_for(&body_ui, run.env.clone());
+        let mut installed = Env::install_boxed(&body_ui, run.env.clone());
         let mut labels = LabelsFound::default();
         // The size the body took: a scrolling body takes the visible part of its content, since its region is a
         // child that allocates nothing in `body_ui`.
@@ -2340,7 +2359,7 @@ impl BodyHooks<'_> {
         end(&mut body_ui, bcx);
         let ended = body_ui.min_rect().height() - before;
         let took = took.map(|size| Vec2::new(size.x, size.y + ended));
-        Env::restore(run.ctx, installed);
+        Env::restore_boxed(run.ctx, &mut installed);
         let took = took.unwrap_or_else(|| body_ui.min_rect().size());
         self.body_took(run, took, labels)
     }

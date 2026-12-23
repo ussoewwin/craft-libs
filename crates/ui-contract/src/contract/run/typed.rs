@@ -120,6 +120,12 @@ impl<'c, 'h, C: Component> Typed<'c, 'h, C> {
         }
     }
 
+    /// Heap-allocated `Cx` so `with_cx` keeps only a pointer on recursive container stacks.
+    #[inline(never)]
+    fn cx_boxed<'a>(&mut self, core: &'a mut CxCore<'a>, style: &'a dyn StyleView) -> Box<Cx<'a, C>> {
+        Box::new(self.cx(core, style))
+    }
+
     /// Step 17's `finish`: the component leaves `Typed` only now, after its children ran.
     // Takes the component out after the children ran; opt-level 2 inlines it into `with_cx`, whose frame then holds a copy during them.
     #[inline(never)]
@@ -219,9 +225,9 @@ impl<C: Component> Erased for Typed<'_, '_, C> {
     }
 
     fn with_cx<'a>(&mut self, core: &'a mut CxCore<'a>, style: &'a dyn StyleView, rest: &mut dyn FnMut(&mut dyn ErasedPass<'a>) -> bool) {
-        let mut cx = self.cx(core, style);
+        let mut cx = self.cx_boxed(core, style);
         let real = rest(&mut TypedPass { comp: self.comp.get(), hooks: &mut *self.hooks, cx: &mut cx, parts_value: None });
-        self.finish(cx, real);
+        self.finish(*cx, real);
     }
 
     fn shape(&self) -> ShapeKind {

@@ -380,6 +380,7 @@ fn measuring_core<'a>(at: &Measuring<'a, 'a>, stage: &'a mut MemoryStage) -> Box
 
 /// The run's `CxCore`, on the heap: a measuring run and a body recurse while their run's core is alive, so a core in
 /// their frames would sit on the stack once per nesting level.
+#[inline(never)]
 #[allow(clippy::too_many_arguments, reason = "one argument per field of the context the pipeline builds once per show")]
 fn blank_core<'a>(
     env: EnvView<'a>,
@@ -1008,7 +1009,7 @@ fn run_in_host(p: &mut Pass<'_, '_, '_>, ui: &mut Ui, host_at: Option<ShowAt>, h
     let shown_clip = ui.clip_rect();
     if let Some(mut h) = sense_steps(p, ui, (host_at, place), env) {
         let strip_env = h.strip_row.map(|row| env.derive_local(|scoped| scoped.scroll_reveal_row = Some(row)));
-        let installed = strip_env.clone().map(|env| Env::install_for(ui, env));
+        let mut installed = strip_env.as_ref().map(|env| Env::install_boxed(ui, env.clone()));
         let env = strip_env.as_ref().unwrap_or(env);
         sensing::open_host(ui);
         update_steps(p, env, &h);
@@ -1018,8 +1019,8 @@ fn run_in_host(p: &mut Pass<'_, '_, '_>, ui: &mut Ui, host_at: Option<ShowAt>, h
         content_step(p, ui, env, &h);
         paint_over_step(p, ui, env, &h);
         report_steps(p, ui, env, &h);
-        if let Some(installed) = installed {
-            Env::restore(ui.ctx(), installed);
+        if let Some(installed) = installed.as_mut() {
+            Env::restore_boxed(ui.ctx(), installed);
         }
     }
     // Inert members can be clipped too, and they return before the reporting step.
@@ -1863,13 +1864,14 @@ impl Begun {
         Trace::new(&self.ctx, self.id, self.shape, self.recording)
     }
 
-    /// The memory stage of step 3: a copy in a sizing pass, the component's own stage otherwise.
-    fn open_stage(&self, t: &dyn Erased) -> MemoryStage {
-        if self.sizing {
+    /// The memory stage of step 3: a copy in a sizing pass, the component's own stage otherwise, boxed off recursive frames.
+    #[inline(never)]
+    fn open_stage(&self, t: &dyn Erased) -> Box<MemoryStage> {
+        Box::new(if self.sizing {
             MemoryStage::open_peek(&self.ctx, self.id)
         } else {
             MemoryStage::open_owned(&self.ctx, self.id, t.memory_owner().unwrap_or(self.id))
-        }
+        })
     }
 
     /// `Common` after step 1, with the padding the shape adds.
@@ -2219,39 +2221,21 @@ fn measure_step(
 // Holds the locals of steps 6 to 17, which opt-level 2 would merge into `run_steps`, on the stack of every measuring run
 // below.
 #[inline(never)]
-fn run_passes(
-    t: &mut dyn Erased,
-    ui: &mut Ui,
-    at: ShowAt,
-    mut tip: Option<TipFn<'_>>,
-    (begun, resolved, sizes): (&Begun, &Resolved<'_>, &Sizes),
-    stage: &mut MemoryStage,
-) -> bool {
-    let env = begun.env();
-    let id = resolved.id;
+fn pass_core<'a>(env: &'a Env, resolved: &'a Resolved<'a>, stage: &'a mut MemoryStage, begun: &Begun, ui: &Ui, id: Id) -> Box<CxCore<'a>> {
     let mut core = blank_core(env.view(), resolved, stage, begun.ctx.clone(), env.ink, steps::inert_response(ui, id), begun.step1.command.clone());
     core.pointer_group = Some(env.sweep_group.unwrap_or_else(|| ui.scope_id()));
     core.faded = begun.facts.faded && !resolved.enabled;
-    // 6 to 16, in the host's `Ui`, once per call of the host.
-    let mut host: Box<dyn Host> =
-        if begun.inert { Box::new(Inline) } else { t.host(HostCx { ui: &*ui, env, id, label: &begun.step1.label, size: sizes.size }) };
-    let mut real = false;
-    t.with_cx(&mut core, &*begun.style, &mut |e| {
-        real = passes(e, &mut *host, ui, (at, tip.take()), (begun, resolved, sizes));
-        real
-    });
-    real
+    core
 }
 
-/// Steps 6 to 16 in each call of the host, then the dismissal and step 17.
-fn passes<'a>(
-    e: &mut dyn ErasedPass<'a>,
-    host: &mut dyn Host,
-    ui: &mut Ui,
-    (at, tip): (ShowAt, Option<TipFn<'_>>),
-    (begun, resolved, sizes): (&Begun, &Resolved<'_>, &Sizes),
-) -> bool {
-    let mut run = Pass {
+#[inline(never)]
+fn new_pass<'p, 'r, 'a>(
+    e: &'p mut dyn ErasedPass<'a>,
+    ui: &Ui,
+    (at, tip): (ShowAt, Option<TipFn<'r>>),
+    (begun, resolved, sizes): (&'r Begun, &'r Resolved<'r>, &Sizes),
+) -> Box<Pass<'p, 'r, 'a>> {
+    Box::new(Pass {
         p: e,
         facts: &begun.facts,
         env: begun.env(),
@@ -2273,7 +2257,41 @@ fn passes<'a>(
         real: false,
         activated: false,
         injected: None,
-    };
+    })
+}
+
+#[inline(never)]
+fn run_passes(
+    t: &mut dyn Erased,
+    ui: &mut Ui,
+    at: ShowAt,
+    mut tip: Option<TipFn<'_>>,
+    (begun, resolved, sizes): (&Begun, &Resolved<'_>, &Sizes),
+    stage: &mut MemoryStage,
+) -> bool {
+    let env = begun.env();
+    let id = resolved.id;
+    let mut core = pass_core(env, resolved, stage, begun, ui, id);
+    // 6 to 16, in the host's `Ui`, once per call of the host.
+    let mut host: Box<dyn Host> =
+        if begun.inert { Box::new(Inline) } else { t.host(HostCx { ui: &*ui, env, id, label: &begun.step1.label, size: sizes.size }) };
+    let mut real = false;
+    t.with_cx(&mut core, &*begun.style, &mut |e| {
+        real = passes(e, &mut *host, ui, (at, tip.take()), (begun, resolved, sizes));
+        real
+    });
+    real
+}
+
+/// Steps 6 to 16 in each call of the host, then the dismissal and step 17.
+fn passes<'a, 'r>(
+    e: &mut dyn ErasedPass<'a>,
+    host: &mut dyn Host,
+    ui: &mut Ui,
+    (at, tip): (ShowAt, Option<TipFn<'r>>),
+    (begun, resolved, sizes): (&'r Begun, &'r Resolved<'r>, &Sizes),
+) -> bool {
+    let mut run = new_pass(e, ui, (at, tip), (begun, resolved, sizes));
     host.run(resolved.id, ui, begun.env(), &mut |host_ui, host_at, host_env| run_in_host(&mut run, host_ui, host_at, host_env));
     finish_passes(&mut run, &*host, begun)
 }

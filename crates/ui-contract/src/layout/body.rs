@@ -3331,7 +3331,7 @@ fn run_stack<R>(ui: &mut Ui, env: &Env, at: &RowIn, body: impl FnMut(&mut Ui) ->
         scoped.flow_body = Some(at.id);
         scoped.stack_gap = Some((at.id, at.gap.y));
     });
-    let installed = Env::install_for(ui, env.clone());
+    let mut installed = Env::install_boxed(ui, env.clone());
     let mut body = body;
     let body = move |ui: &mut Ui, _: &Env| body(ui);
     // A held child of a column whose own room is unbounded keeps the width it measured at. A row counting the unit
@@ -3344,7 +3344,7 @@ fn run_stack<R>(ui: &mut Ui, env: &Env, at: &RowIn, body: impl FnMut(&mut Ui) ->
         }
         run_sharing(ui, &env, at.id, Axis::Y, child::column_layout(at.rtl), body)
     };
-    Env::restore(&ctx, installed);
+    Env::restore_boxed(&ctx, &mut installed);
     inner
 }
 
@@ -3431,9 +3431,9 @@ fn run_start_row<R>(ui: &mut Ui, env: &Env, at: &RowIn, top: bool, mut body: imp
             }
             scoped.flow_body = Some(id);
         });
-        let installed = Env::install_for(ui, row.clone());
+        let mut installed = Env::install_boxed(ui, row.clone());
         let inner = run_shrinking(ui, &row, id, &mut body);
-        Env::restore(&ctx, installed);
+        Env::restore_boxed(&ctx, &mut installed);
         if top {
             // A `TopRow` records no line of its own, only that it was measured, so its real runs stop asking for one.
             found(&ctx, sizing, sub(id, "row_deps"), Vec2::ZERO, Vec2::ZERO);
