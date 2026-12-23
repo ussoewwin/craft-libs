@@ -8,13 +8,17 @@ use craft_ui_test_kit::contract::Panel;
 use egui::{Ui, Vec2};
 use std::cell::Cell;
 
-/// Containers sixteen deep, rows inside stacks, show on a thread with a stack measured for this build: sixteen
-/// levels (a measuring run and a real run each) need just under 512 KiB in a Windows debug build - 400, 450 and
-/// 500 KiB overflow, and 512 KiB overflowed in four runs of five - so this runs at 640 KiB, which passed six runs
-/// of six. An optimised build needs far less; the bound is on the debug frames a test actually sees.
+/// Containers sixteen deep, rows inside stacks, show on a thread with a 448 KiB stack: their measuring runs and their
+/// real runs both stay within it. In this crate's debug test build they take about 384 KiB, some 23 KiB a level; a
+/// level that keeps more on the stack while its children run overflows it.
 #[trial]
-fn sixteen_nested_containers_show_on_a_640_kib_stack() {
-    show_sixteen_deep_on(640);
+fn sixteen_nested_containers_show_on_a_448_kib_stack() {
+    show_sixteen_deep_on(448);
+}
+
+#[trial]
+fn sixteen_nested_containers_show_on_a_512_kib_stack() {
+    show_sixteen_deep_on(512);
 }
 
 /// In an unoptimized build the containers take about a tenth more stack on Windows than on Linux, so the 440 KiB they
