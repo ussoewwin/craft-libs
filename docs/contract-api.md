@@ -777,7 +777,7 @@ The dock model: the tree of splits over panel frames, the side of a group a drop
 
 `EditorInput`: the one ordered input stream the IME engine produces and an editor part reads (18.4).
 
-- `craft_behavior::editor::EditorInput`: `pub enum EditorInput { Text(Arc<str>), Move(NavMove, MoveMods), Delete { forward: bool, by: Granularity, shift: bool }, DeleteSurrounding { before: usize, after: usize, unit: SurroundingUnit }, Select { anchor: TextPos, focus: TextPos }, Preedit { text: Arc<str>, cursor: Option<Range<usize>> }, ImeCommit, Edit(EditCommand), Newline { shift: bool, keypad: bool }, Tab, BackTab, Cancel }`. One input of an editor part.
+- `craft_behavior::editor::EditorInput`: `pub enum EditorInput { Text(Arc<str>), Move(NavMove, MoveMods), Delete { forward: bool, by: Granularity, shift: bool }, DeleteSurrounding { before: usize, after: usize, unit: SurroundingUnit }, Select { anchor: TextPos, focus: TextPos }, Preedit { text: Arc<str>, cursor: Option<Range<usize>> }, ImeCommit, EndComposition, Edit(EditCommand), Newline { shift: bool, keypad: bool }, Tab, BackTab, Cancel }`. One input of an editor part.
   - `pub const fn delete(forward: bool, by: Granularity) -> Self`. A `Delete` of `by`, without Shift.
   - `pub const fn delete_with_shift(forward: bool, by: Granularity, shift: bool) -> Self`. A `Delete` of `by` with Shift held when `shift`.
   - `pub const fn newline(shift: bool) -> Self`. A `Newline`, with Shift held when `shift`.
@@ -1164,7 +1164,7 @@ Box geometry of transform boxes: where the box goes when a part of it is dragged
 [`SnapTargets`]: snapping (View › Snap / Snap To) and smart-guide geometry.
 
 - `craft_behavior::geometry::snap::EQUAL_GAP_PX`: `pub const EQUAL_GAP_PX: f64`. Screen points within which a moved box snaps to equal spacing ([`SnapTargets::pull_to_equal_gaps`]): 8 still snaps, 9 does not (the reference application, at 100 %), one more than an edge's [`SNAP_PX`].
-- `craft_behavior::geometry::snap::EqualGap`: `pub struct EqualGap { pub along: Axis, pub span: (f64, f64), pub position: f64 }`. A gap between two neighbouring objects that equals the next gap of a run of three, the object being moved one of them: Smart Guides' equal spacing ([`SnapTargets::equal_gaps`]).
+- `craft_behavior::geometry::snap::EqualGap`: `pub struct EqualGap { pub along: Axis, pub span: (f64, f64), pub position: f64 }`. A gap between two neighbouring objects that equals the next gap of a run of three or more, the object being moved one of them: Smart Guides' equal spacing ([`SnapTargets::equal_gaps`]).
   - `pub fn len(&self) -> f64`. The gap's length in document units.
   - `pub fn ends(&self) -> (Point, Point)`. The two ends of the line across the gap.
 - `craft_behavior::geometry::snap::SNAP_PX`: `pub const SNAP_PX: f64`. Screen points within which a position snaps (Photoshop): 7 still snaps, 8 does not, at any zoom.
@@ -1183,8 +1183,9 @@ Box geometry of transform boxes: where the box goes when a part of it is dragged
 - `craft_behavior::geometry::snap::SnapOptions`: `pub struct SnapOptions { pub on: bool, pub guides: bool, pub grid: bool, pub layers: bool, pub document_bounds: bool, pub selection: bool, pub smart_guides: bool, pub suspend: SnapSuspend }`. View › Snap To and View › Show › Smart Guides, as the app stores them.
 - `craft_behavior::geometry::snap::SnapSuspend`: `pub enum SnapSuspend { Control, Alt }`. The key that suspends snapping.
   - `pub fn is_held(self, mods: Mods, os: Platform) -> bool`. Whether this key is held in `mods` on `os`: Control is the Control key without ⌘ on macOS and Ctrl elsewhere (where it is `Mods::cmd`); Alt is Alt (⌥).
-- `craft_behavior::geometry::snap::SnapTarget`: `pub struct SnapTarget { pub along: Axis, pub position: f64, pub kind: SnapKind, pub span: Option<(f64, f64)>, pub except: Option<SnapAnchor> }`. One snap position on one axis.
+- `craft_behavior::geometry::snap::SnapTarget`: `pub struct SnapTarget { pub along: Axis, pub position: f64, pub kind: SnapKind, pub span: Option<(f64, f64)>, pub except: Option<SnapAnchor>, pub pull_extent: Option<(f64, f64)> }`. One snap position on one axis.
   - `pub const fn new(along: Axis, position: f64, kind: SnapKind) -> Self`. A full-height line of `kind` running `along` an axis, at `position` across it: a line along `Axis::Y` snaps x, a line along `Axis::X` snaps y.
+  - `pub const fn pulls_within(mut self, extent:(f64, f64)) -> Self`. This target pulling only what lies at least partly within `extent` along its line, or touches its end: a guide drawn across one page or board only.
   - `pub const fn except(mut self, anchor: SnapAnchor) -> Self`. This target without `anchor` of a moved box: that part neither snaps to it nor draws its line.
 - `craft_behavior::geometry::snap::SnapTargets`: `pub struct SnapTargets`. The snap targets of one gesture.
   - `pub fn new() -> Self`. No targets.
@@ -1196,9 +1197,10 @@ Box geometry of transform boxes: where the box goes when a part of it is dragged
   - `pub fn with_document(self, options: &SnapOptions, bounds: Rect, guides: impl IntoIterator<Item =(Axis, f64)>, grid: Option<(Point, Vec2)>,) -> Self`. Guides as full-height targets, grid lines of `spacing` from `origin` over `bounds`, the document bounds and centre: what every app has.
   - `pub fn filtered(&self, keep: impl Fn(SnapKind) -> bool) -> SnapTargets`. Only the targets `keep` accepts (Snap To with one kind off).
   - `pub fn is_empty(&self) -> bool`. Whether there is no target.
-  - `pub fn equal_gaps(&self, moved: Rect) -> Vec<EqualGap>`. The equal gaps `moved` makes with the objects ([`add_rect`] with `LayerEdge` edges and [`add_object`]), as Smart Guides mark them: in a row (along `Axis::X`) and in a column (along `Axis::Y`), three objects where each neighbouring pair overlaps across the run and the two gaps between them are equal to the pixel, `moved` first, last or in the middle.
+  - `pub fn equal_gaps(&self, moved: Rect) -> Vec<EqualGap>`. The equal gaps `moved` makes with the objects ([`add_rect`] with `LayerEdge` edges and [`add_object`]), as Smart Guides mark them: in a row (along `Axis::X`) and in a column (along `Axis::Y`), three or more objects where each neighbouring pair overlaps across the run and the gaps between them are equal to the pixel, `moved` first, last or in between.
   - `pub fn nearest_of(&self, along: Axis, value: f64, tolerance: f64, kinds: SnapKinds) -> Option<SnapTarget>`. The nearest target of a kind in `kinds` among the lines that run `along` an axis, within `tolerance` of `value` across them; [`SnapTargets::nearest`] is this with [`SnapKinds::ALL`].
-  - `pub fn nearest_within(&self, along: Axis, value: f64, across: Option<(f64, f64)>, tolerance: f64, kinds: SnapKinds) -> Option<SnapTarget>`. [`nearest_of`] that also takes the query's extent `across` the other axis: a target with a span catches only a point or box overlapping that span there; without `across`, or for a target without a span, it is `nearest_of`.
+  - `pub fn nearest_within(&self, along: Axis, value: f64, across: Option<(f64, f64)>, tolerance: f64, kinds: SnapKinds) -> Option<SnapTarget>`. [`nearest_of`] that also takes the query's extent `across` the other axis: a target with a span catches only a point or box overlapping that span there, and a target with a [`pull_extent`](SnapTarget::pull_extent) only one inside that extent (with or without a span); without `across`, or for a target with neither, it is `nearest_of`.
+  - `pub fn nearest_at(&self, along: Axis, value: f64, across:(f64, f64), tolerance: f64, kinds: SnapKinds) -> Option<SnapTarget>`. [`nearest_of`] for a point or box at `across` on the other axis: a target's span does not limit it, as in `nearest_of`, but its [`pull_extent`](SnapTarget::pull_extent) does.
   - `pub fn nearest(&self, along: Axis, value: f64, tolerance: f64) -> Option<SnapTarget>`. The nearest target among the lines that run `along` an axis, within `tolerance` of `value` across them.
   - `pub fn snap_point(&self, point: Point, tolerance: f64) -> (Point, Vec<SnapLine>)`. `point` snapped on each axis independently, with the lines to draw.
   - `pub fn snap_point_of(&self, point: Point, tolerance: f64, kinds: SnapKinds) -> (Point, Vec<SnapLine>)`. [`snap_point`] to the targets of a kind in `kinds` only (a Distort corner snaps to guides only).
@@ -2490,6 +2492,7 @@ The component traits, context types, `PaintUi`, `Looks`, the pipeline and its st
   - `pub fn new(key: K, at: Pos2) -> Self`. A request for the menu of `key` that opens at `at`, from the item itself: no column and no part.
 - `craft_ui::contract::Cx`: `pub struct Cx<'a, C: Component> { pub core: &'a mut CxCore<'a>, pub style: &'a C::Style, pub mixed: bool }`. What component code reads and calls.
   - `pub fn show_on_look(&mut self)`. Draws this pass with the `on` look of its style: a component whose style gives its `on` and `off` looks apart for a state the flags do not reach (a greyed row under the pointer) calls it from `update`.
+  - `pub fn enabled_changed(&self) -> bool`. Whether the component was enabled or disabled since its last pass, for its `paint`.
   - `pub fn reset_part(&self) -> Option<PartRef>`. The part a reset aimed at, when it declared `own_reset`; `update` proposes the value with that part at its default.
   - `pub fn layout_doc(&self, text: &crate::primitives::DocText<'_>) -> TextLayout`. Lays document `text` out `text.wrap` wide: the call `ContentPainterCx::layout` and `MeasureCx::layout_doc` make, so `update` finds a character at a point in the galley that `paint` draws.
   - `pub fn link_activated(&self) -> bool`. Whether the control's link label was clicked in this pass.
@@ -2924,6 +2927,7 @@ The component traits, context types, `PaintUi`, `Looks`, the pipeline and its st
   - `pub fn container<C: ShowContainer, R>(&mut self, key: impl Hash + Debug, rect: Rect, container: C, body: impl FnMut(&mut Ui, &mut BodyCx<'_>) -> R,) -> Inner<C::Output, R>`. Shows a container component with its `body` at a physical rect, with id `cx.key(key)`: the container runs as [`ShowContainer::show_at`] runs it, so a body function written for an egui `Ui` (a field group of labelled fields) serves a composite that paints through `PaintUi` too.
   - `pub fn face<C: Show>(&mut self, part: impl Into<PartRef>, face: C)`. Paints `face` as the look of `part`: its style, surface and state fill from the part's state merged with the instance's `flags()` and the host's validity flags, then its own `paint`.
   - `pub fn face_in<C: Show>(&mut self, part: impl Into<PartRef>, face: C, ink: &Stateful<StyleColor>)`. `face`, for a face on a fill the composite draws for that part alone (a plate over a picture): the face reads `ink` through `StyleCx::host_ink` instead of the composite's text colour.
+  - `pub fn face_on_fill<C: Show>(&mut self, part: impl Into<PartRef>, face: C, ink: &Stateful<StyleColor>)`. `face_in`, for a face on a fill that replaces the panel under the whole composite (a selected row), `ink` being the ink the composite pairs with that fill: a neutral ghost button and a disclosure draw their glyph in `ink`, and the button's hover and pressed fills are translucent tints of it (`StyleCx::on_fill`).
   - `pub fn face_faded<C: Show>(&mut self, part: impl Into<PartRef>, face: C, share: f32)`. [`face`] painted `share` as opaque as it would be (1 paints as `face` does, 0 paints nothing): a component fading in or out as the one component that draws it.
   - `pub fn reserve_slot(&self, clip: Rect) -> PaintSlot`. Reserves an empty shape at the end of the component's layer, clipped to `clip`, for shapes added later by code that holds no painter (`PaintSlot::extend`).
   - `pub fn content_painter<C: ContentPainter>(&self, cx: &Cx<'_, C>) -> ContentPainterCx<'_>`. The raw painter for an allowlisted content painter, clipped to the component's own rect.
@@ -4567,7 +4571,7 @@ One-shot screenshot slots and the facts a screenshot is measured against.
 
 ## `craft_ui::runtime::egui::style`
 
-The theme styles' `right_to_left` and font coverage transfer function.
+The theme styles' `right_to_left`, colors and font coverage transfer function.
 
 - `craft_ui::runtime::egui::style::EguiStyle`: `pub enum EguiStyle { App, Theme }`. Whether the framework writes the theme into egui's own style.
 
@@ -4665,9 +4669,11 @@ The theme styles' `right_to_left` and font coverage transfer function.
   - `pub fn new(region: Option<egui::Rect>) -> Self`. Popups contained in `region`; `None` lets them take the whole safe rect.
 - `craft_ui::runtime::env::ResolvedRoot`: `pub struct ResolvedRoot { pub mode: Mode, pub contrast: Contrast, pub motion: MotionMode }`. The mode, contrast and motion of a pass, with `System` resolved.
 - `craft_ui::runtime::env::RevealEdge`: `pub enum RevealEdge { Top, Start, End }`. An edge of the window whose slots a pointer at the edge reveals in body-only mode.
-- `craft_ui::runtime::env::RootEnv`: `pub struct RootEnv { pub sizes: Arc<AppSizes>, pub text_size: TextSize, pub direction: Direction, pub motion: MotionChoice, pub mode: ModeChoice, pub contrast: ContrastChoice, pub density: Size, pub scale: Scale, pub tab_all_controls: bool, pub tab_toggles_chrome: bool, pub escape_leaves_fields: bool, pub shortcuts_repeat: bool, pub dialog_tab: TabReach, pub dialog_focus: DialogFocus, pub canvas_pattern: bool, pub cursor_follows_zoom: bool, pub tooltips: bool, pub values: AppValues, pub today: Option<CalendarDate>, pub wheel: WheelSpeed, pub pointer_scoped_field_wheel: bool, pub alt_codes: AltCodePages, pub alt_code_keys: AltCodeKeys, pub ctrl_wheel_pinch: bool }`. The app's root values each frame.
+- `craft_ui::runtime::env::RootEnv`: `pub struct RootEnv { pub sizes: Arc<AppSizes>, pub text_size: TextSize, pub direction: Direction, pub motion: MotionChoice, pub mode: ModeChoice, pub contrast: ContrastChoice, pub density: Size, pub scale: Scale, pub scale_choice: ScaleChoice, pub tab_all_controls: bool, pub tab_toggles_chrome: bool, pub escape_leaves_fields: bool, pub shortcuts_repeat: bool, pub dialog_tab: TabReach, pub dialog_focus: DialogFocus, pub canvas_pattern: bool, pub cursor_follows_zoom: bool, pub tooltips: bool, pub values: AppValues, pub today: Option<CalendarDate>, pub wheel: WheelSpeed, pub pointer_scoped_field_wheel: bool, pub alt_codes: AltCodePages, pub alt_code_keys: AltCodeKeys, pub ctrl_wheel_pinch: bool }`. The app's root values each frame.
   - `pub fn new() -> Self`. A root with every value at its default.
-  - `pub fn scale(mut self, scale: Scale) -> Self`. Sets the interface scale.
+  - `pub fn scale(mut self, scale: Scale) -> Self`. Sets the interface scale ([`ScaleChoice::Set`]).
+  - `pub fn scale_over_window(mut self, scale: Scale) -> Self`. Sets the interface scale over the window's own scale ([`ScaleChoice::OverWindow`]): the zoom is `scale` whatever the window's scale carries.
+  - `pub fn system_scale(mut self) -> Self`. Makes the interface scale follow the OS's text scale ([`ScaleChoice::System`]): the desktop's text size within 50–250%, 100% where the OS gives none.
   - `pub fn direction(mut self, direction: Direction) -> Self`. Sets the layout direction.
   - `pub fn motion(mut self, motion: MotionMode) -> Self`. Sets the motion choice from a motion mode.
   - `pub fn mode(mut self, mode: impl Into<ModeChoice>) -> Self`. Sets the mode choice.
@@ -4702,6 +4708,7 @@ The theme styles' `right_to_left` and font coverage transfer function.
 - `craft_ui::runtime::env::RowPressed`: `pub enum RowPressed { Row, Cell(ColumnKey), Part { was_lead: bool } }`. Where the collection holds a primary press on a row, within slop, or the press a part of the row holds.
 - `craft_ui::runtime::env::Scale`: `pub struct Scale(pub f32)`. The interface scale: pixels per point.
   - `pub const fn new(pixels_per_point: f32) -> Self`. `pixels_per_point` pixels per point.
+- `craft_ui::runtime::env::ScaleChoice`: `pub enum ScaleChoice { Set, OverWindow, System }`. Where the root's interface scale comes from.
 - `craft_ui::runtime::env::ScrubDrags`: `pub enum ScrubDrags { FieldAndLabel, LabelOnly, Off }`. Which drags scrub a value, an `AppValues` env value.
 - `craft_ui::runtime::env::ShellCx`: `pub struct ShellCx`. What the window skeleton shows on this pass, read only.
   - `pub fn new(window: WindowKey, mode: BodyMode, regions: ShellRegions) -> Self`. The skeleton of `window` in `mode` with the layout of this pass.
@@ -5576,6 +5583,7 @@ The style layer: the state set and its resolver, style parts and `ComponentStyle
   - `pub fn with_root_scoped<R>(ctx: &Context, scope: &crate::runtime::env::ThemeScope, f: impl FnOnce(&StyleCx<'_>) -> R) -> R`. Runs `f` with the root style at the tokens `scope` resolves, for code that has a context and no `Ui`.
   - `pub fn link_look(&self, enabled: bool) -> super::look::TextLook`. The one link look: body role, underlined, `accent.text`, `text.disabled` when not `enabled`.
   - `pub fn exiting<P: Clone + Send + Sync + 'static>(&self, name: &'static str, spec: MotionSpec, listed: &[impl Hash]) -> Vec<(Presence, P)>`. The keyed presences of `name` in the motion memory of the component this context is scoped to, for the keys not among `listed` (the keys its source lists now): each is still fading out, with the payload it was last given and the presence it has at this pass's clock, as `Animate::exiting` computes it.
+  - `pub fn on_fill(&self) -> bool`. Whether this component is shown as a face on a fill of its host, such as a button on a selected row (`PaintUi::face_on_fill`).
   - `pub fn env<T: StyleValue>(&self) -> T`. An app value set by a scope.
   - `pub fn color(&self, color: Rgba) -> StyleColor`. The constructor of `StyleColor` for styles: a semantic token read or a token-group field becomes a style colour here.
   - `pub fn ink_on(&self, fill: DataColor) -> StyleColor`. The ink for text and icons on a colour the user or the data chose: white or black, whichever reads better on it, as a theme derives text on its solid fills.
