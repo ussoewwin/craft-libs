@@ -530,12 +530,13 @@ impl WindowHost {
         let mut under: Vec<(ViewportId, WindowFacts)> = viewports::reported(&self.ctx)
             .into_iter()
             .filter(|(viewport, _)| {
-                !PerViewport::<Record>::with_existing(&self.ctx, *viewport, |record| {
+                let (hidden, palette) = PerViewport::<Record>::with_existing(&self.ctx, *viewport, |record| {
+                    let hidden = record.is_hidden() || record.awaiting_first_paint || record.lifted;
                     let palette = record.level == Some(WindowLevel::Palette) && record.kind != Some(WindowKind::Document);
-                    let blocked = palette && overlay::modal_elsewhere(&self.ctx, *viewport);
-                    record.is_hidden() || record.awaiting_first_paint || record.lifted || blocked
+                    (hidden, palette)
                 })
-                .unwrap_or(false)
+                .unwrap_or((false, false));
+                !hidden && !(palette && overlay::modal_elsewhere(&self.ctx, *viewport))
             })
             .filter_map(|(viewport, _)| self.facts(viewport).map(|facts| (viewport, facts)))
             .filter(|(_, facts)| facts.state != WindowState::Minimized && facts.outer.unwrap_or(facts.inner).contains(at))
