@@ -770,12 +770,16 @@ pub(crate) fn layer_shapes(ctx: &Context, layer: LayerId, by: Vec2) -> Vec<egui:
     shapes
 }
 
-/// What the layers above `layer` have painted in this pass, in screen space, bottom first and without the ghost layer.
-pub(crate) fn shapes_above(ctx: &Context, layer: LayerId) -> Vec<egui::epaint::ClippedShape> {
+/// What the layers above `layer` have painted in this pass, in screen space, bottom first and without `excluding` or
+/// the ghost layer.
+pub(crate) fn shapes_above(ctx: &Context, layer: LayerId, excluding: &[LayerId]) -> Vec<egui::epaint::ClippedShape> {
     let order = area_order(ctx);
+    let excluded: Vec<LayerId> =
+        excluding.iter().copied().chain(excluding.iter().flat_map(|ex| transformed_descendants(ctx, *ex))).collect();
     // A layer that first showed in this pass stands at the end, whatever its tier.
     let higher = order.iter().skip_while(|listed| **listed != layer).skip(1).copied();
-    let above: Vec<LayerId> = higher.filter(|listed| listed.order >= layer.order && *listed != ghost_layer()).collect();
+    let above: Vec<LayerId> =
+        higher.filter(|listed| listed.order >= layer.order && *listed != ghost_layer() && !excluded.contains(listed)).collect();
     // `layer_shapes` paints a transformed descendant with its parent.
     let nested: Vec<LayerId> = std::iter::once(&layer).chain(&above).flat_map(|parent| transformed_descendants(ctx, *parent)).collect();
     above.into_iter().filter(|above| !nested.contains(above)).flat_map(|above| layer_shapes(ctx, above, Vec2::ZERO)).collect()

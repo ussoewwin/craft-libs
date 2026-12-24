@@ -12,6 +12,7 @@ use crate::runtime::egui::input_filter;
 use crate::runtime::egui::screenshot::{ScreenshotFacts, ScreenshotSlot};
 use crate::runtime::egui::{pass, screenshot, viewports};
 use crate::runtime::frame::PerViewport;
+use crate::runtime::overlay;
 use craft_behavior::placement::Placement;
 use craft_behavior::{Monitor, PointerButton};
 use craft_host::target::{Caps, ShellInfo, WindowKind, WindowState};
@@ -19,7 +20,7 @@ use craft_keymap::{Chord, Key, Mods};
 use craft_window::desktop::Desktop;
 use craft_window::policy::{Decision, Frame, LayoutWatch};
 use craft_window::system::HeldButtons;
-use egui::{Context, Id, Pos2, Rect, Vec2, ViewportId};
+use egui::{Context, Id, Pos2, Rect, Vec2, ViewportId, WindowLevel};
 
 /// What the OS tells about a window, in desktop points.
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -530,7 +531,9 @@ impl WindowHost {
             .into_iter()
             .filter(|(viewport, _)| {
                 !PerViewport::<Record>::with_existing(&self.ctx, *viewport, |record| {
-                    record.is_hidden() || record.awaiting_first_paint || record.lifted
+                    let palette = record.level == Some(WindowLevel::Palette) && record.kind != Some(WindowKind::Document);
+                    let blocked = palette && overlay::modal_elsewhere(&self.ctx, *viewport);
+                    record.is_hidden() || record.awaiting_first_paint || record.lifted || blocked
                 })
                 .unwrap_or(false)
             })

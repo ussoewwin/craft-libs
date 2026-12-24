@@ -106,6 +106,8 @@ pub(super) struct Lifts {
     modals: Vec<(ViewportId, Id, u64)>,
     /// Keeps each owner's ghost paint in screen space for its lifted windows' next pass.
     ghosts: Vec<(ViewportId, Kept)>,
+    /// The egui layer and last shown root frame of each lifted window, with its owner.
+    layers: Vec<(ViewportId, ViewportId, areas::Layer, u64)>,
 }
 
 /// Paint of an owner's layers, in its screen space, for its lifted windows' next pass.
@@ -330,6 +332,7 @@ pub(super) fn drop_closed_owners(ctx: &Context) {
         lifts.running.retain(|(owner, _)| open.contains(owner));
         lifts.ghosts.retain(|(owner, _)| open.contains(owner));
         lifts.modals.retain(|(owner, _, _)| open.contains(owner));
+        lifts.layers.retain(|(owner, _, _, _)| open.contains(owner));
     });
 }
 
@@ -384,12 +387,27 @@ fn same_paint(before: &[egui::epaint::ClippedShape], after: &[egui::epaint::Clip
 /// pass when it changes. A popup that fades in over the modal, a translucent one and a floating layer show in no window
 /// of their own.
 fn keep_paint_above_modals(ctx: &Context, owner: ViewportId, frame: u64) {
-    let modals: Vec<(ViewportId, areas::Layer)> = shared(ctx, |shared| {
-        let live = shared.lifts.shown.iter().filter(|lift| lift.owner == owner && lift.live(frame));
-        live.filter_map(|lift| lift.modal.as_ref().map(|(layer, _)| (lift.window, *layer))).collect()
+    let (modals, lifted): (Vec<(ViewportId, areas::Layer)>, Vec<(ViewportId, areas::Layer)>) = shared(ctx, |shared| {
+        let lifts = &shared.lifts;
+        let standing: Vec<ViewportId> =
+            lifts.shown.iter().filter(|lift| lift.owner == owner && lifts.stands(lift, frame)).map(|lift| lift.window).collect();
+        let modals = lifts
+            .shown
+            .iter()
+            .filter(|lift| lift.owner == owner && lift.live(frame))
+            .filter_map(|lift| lift.modal.as_ref().map(|(layer, _)| (lift.window, *layer)))
+            .collect();
+        let lifted = lifts
+            .layers
+            .iter()
+            .filter(|(of, window, _, at)| *of == owner && *at == frame && standing.contains(window))
+            .map(|(_, window, layer, _)| (*window, *layer))
+            .collect();
+        (modals, lifted)
     });
     for (window, layer) in modals {
-        let shapes = areas::shapes_above(ctx, layer);
+        let excluding: Vec<areas::Layer> = lifted.iter().filter(|(w, _)| *w != window).map(|(_, layer)| *layer).collect();
+        let shapes = areas::shapes_above(ctx, layer, &excluding);
         let changed = shared(ctx, |shared| {
             let lift = shared.lifts.shown.iter_mut().find(|lift| lift.window == window);
             lift.and_then(|lift| lift.modal.as_mut()).is_some_and(|(_, kept)| kept.keep(shapes, frame))
@@ -690,6 +708,12 @@ fn show_lifted(ctx: &Context, waiting: &Waiting, palettes: &[PaletteAt]) {
         shared.shown.retain(|shown| *shown != window);
         if shared.shown.len() == before {
             return None;
+        }
+        let entry = (owner, window, open.layer, frame);
+        if let Some(existing) = shared.lifts.layers.iter_mut().find(|(_, w, _, _)| *w == window) {
+            *existing = entry;
+        } else {
+            shared.lifts.layers.push(entry);
         }
         match shared.lifts.shown.iter_mut().find(|lift| lift.window == window) {
             Some(lift) => {
