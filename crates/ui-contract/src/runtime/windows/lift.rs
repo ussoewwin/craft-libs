@@ -387,17 +387,17 @@ fn same_paint(before: &[egui::epaint::ClippedShape], after: &[egui::epaint::Clip
 /// pass when it changes. A popup that fades in over the modal, a translucent one and a floating layer show in no window
 /// of their own.
 fn keep_paint_above_modals(ctx: &Context, owner: ViewportId, frame: u64) {
-    let (modals, lifted): (Vec<(ViewportId, areas::Layer)>, Vec<(ViewportId, areas::Layer)>) = shared(ctx, |shared| {
+    let (modals, lifted) = shared(ctx, |shared| {
         let lifts = &shared.lifts;
         let standing: Vec<ViewportId> =
             lifts.shown.iter().filter(|lift| lift.owner == owner && lifts.stands(lift, frame)).map(|lift| lift.window).collect();
-        let modals = lifts
+        let modals: Vec<_> = lifts
             .shown
             .iter()
             .filter(|lift| lift.owner == owner && lift.live(frame))
             .filter_map(|lift| lift.modal.as_ref().map(|(layer, _)| (lift.window, *layer)))
             .collect();
-        let lifted = lifts
+        let lifted: Vec<_> = lifts
             .layers
             .iter()
             .filter(|(of, window, _, at)| *of == owner && *at == frame && standing.contains(window))
