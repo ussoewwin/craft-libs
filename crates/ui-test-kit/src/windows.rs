@@ -6,6 +6,8 @@
 //! panics, as egui-wgpu's renderer does.
 
 use craft_host::target::ShellInfo;
+#[cfg(target_os = "windows")]
+use craft_host::target::{Caps, Os};
 use craft_ui::runtime::InstallSpec;
 use craft_ui::runtime::commands::CommandInput;
 use craft_ui::runtime::env::RootEnv;
@@ -510,8 +512,16 @@ impl Default for Windows {
 
 impl Windows {
     /// The running build's shell and a scripted system.
+    ///
+    /// On Windows hosts, matches upstream CI (`ubuntu-latest`) by defaulting to Linux shell
+    /// capabilities; tests verifying Windows-specific behavior select `Os::Windows` explicitly via
+    /// [`Windows::with`].
     pub fn new() -> Self {
-        Self::with(InstallSpec::new(ShellInfo::default(), Arc::new(FakeSystem::new())))
+        #[cfg(target_os = "windows")]
+        let shell = ShellInfo::default().os(Os::Linux).caps(Caps::native(Os::Linux));
+        #[cfg(not(target_os = "windows"))]
+        let shell = ShellInfo::default();
+        Self::with(InstallSpec::new(shell, Arc::new(FakeSystem::new())))
     }
 
     /// A context installed with `spec`.
