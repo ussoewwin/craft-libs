@@ -5,7 +5,7 @@ use super::native::{WindowAction, act};
 use super::placement::{StandardRestart, placement_of};
 use super::shell::{base_shell, shell_of, window_info};
 use super::spec::frame_of;
-use super::{Record, keep_root_frame, shared};
+use super::{Record, WindowLevel, keep_root_frame, shared};
 use crate::runtime::egui::access::{AccessTree, Declared, NodeKey};
 use crate::runtime::egui::injected::{self, InjectedPointer, Released};
 use crate::runtime::egui::input_filter;
@@ -20,7 +20,7 @@ use craft_keymap::{Chord, Key, Mods};
 use craft_window::desktop::Desktop;
 use craft_window::policy::{Decision, Frame, LayoutWatch};
 use craft_window::system::HeldButtons;
-use egui::{Context, Id, Pos2, Rect, Vec2, ViewportId, WindowLevel};
+use egui::{Context, Id, Pos2, Rect, Vec2, ViewportId};
 
 /// What the OS tells about a window, in desktop points.
 #[derive(Clone, Copy, Debug, PartialEq)]
