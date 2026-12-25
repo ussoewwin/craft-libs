@@ -1,3 +1,15 @@
+## v1.3.9
+
+- **Release Notes:** [GitHub Release v1.3.9](https://github.com/ussoewwin/craft-libs/releases/tag/v1.3.9)
+
+### 2026-12-25 - Upstream Main Merged (`5f3ebfa92b..22f3fe41fb`)
+
+- **Changed**: **upstream main is merged (`cbf55b9b32`, `488 files changed, 77509 insertions(+), 3168 deletions(-)`), with post-merge repairs at `383764f362`, `1a016d4fe7`, `323e5e619a`, `403032a594`, and `4a1ac23d32`.** `egui_fork::REV = 3825167ffcd80f99c1c72993f084d7cd86c50ba9`, `winit = 60d49bec0ab21a0f085dd0f89587771d42fdeda4`. The range holds 494 upstream commits (305 non-merge).
+- **Merged**: **1 conflict resolved (`crates/font-manager/src/picker/rows.rs`) and 18 dual-modified kept files (`dropped_upstream = 0`, `lost_fork = 0`).** Preserved `sample_choice_auto` alongside upstream's `active` field in `picker/rows.rs`, keeping `japanese_kana_sample` and all fork features intact.
+- **Fixed**: **lifted modal paint exclusion, modal-blocked palette hit-testing, and Windows CI harness alignment (`383764f362`, `1a016d4fe7`, `323e5e619a`, `403032a594`, `4a1ac23d32`).** `areas::shapes_above` accepts `excluding: &[LayerId]` (also excluding their `transformed_descendants`) and `lift.rs` tracks standing `Lifts::layers` so lower lifted modal windows do not repaint paint from upper standing lifted windows (`DialogUnderDocument`). `host::viewports_at` imports `super::WindowLevel` and releases the `PerViewport<Record>` borrow before calling `overlay::modal_elsewhere` so modal-blocked non-document tool palettes are omitted without `RefCell` double-borrow panics (`a_hidden_or_minimized_window_is_under_no_point`, `a_root_menu_above_a_palette_is_no_window_of_the_app`). `keep_paint_above_modals` infers its tuple return for `clippy::type_complexity`. `crates/ui-test-kit/src/windows.rs::Windows::new()` aligns its default shell on Windows hosts with upstream `ubuntu-latest` CI (`Os::Linux` / `Caps::native(Os::Linux)`) while explicit `Windows::with(Os::Windows)` tests keep running on Windows.
+- **Measured**: `craftlibs_design_lint` **115 passed (1 slow) / 0 skipped** (`86.18s`); `craftlibs_fork_tests` **8,611 passed / 4 skipped** + `craft-pages --features screen-testing --lib` **179 passed / 0 failed** (`1,025.78s`); `craftlibs_clippy` exit 0 (`55.75s`); `craftlibs_workspace_tests` **34,919 passed (9 slow) / 85 skipped / 0 failed** (`3,826.40s`).
+- See [Release Notes v1.3.9](https://github.com/ussoewwin/craft-libs/releases/tag/v1.3.9) for details.
+
 ## v1.3.8
 
 - **Release Notes:** [GitHub Release v1.3.8](https://github.com/ussoewwin/craft-libs/releases/tag/v1.3.8)
@@ -1461,7 +1473,7 @@ even when the embedding binary disables defaults.
   collection of pages (`KeyRole::pages`, such as a tab strip) has the focus. Before, any focused control took them and
   nothing happened; now they reach the app's shortcuts (storytold/vectorcraft#12844).
 - The keys a control does use are unchanged: Ctrl+Page Up and Ctrl+Page Down still scroll a document canvas sideways,
-  and a collection reordered by the stacking keys still moves its items on Cmd+Shift+] and Cmd+Shift+[.
+  and a collection re-arranged by the stacking keys still moves its items on Cmd+Shift+] and Cmd+Shift+[.
 
 ### craft-behavior, craft-ui-widgets, craft-ui-patterns, craft-layers: number fields that refuse a typed letter
 
