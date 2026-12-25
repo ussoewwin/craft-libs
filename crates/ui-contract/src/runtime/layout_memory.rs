@@ -1838,6 +1838,21 @@ pub(crate) fn measured(ctx: &Context, id: Id) -> Option<Measured> {
     with_measured(ctx, |read| read(id))
 }
 
+/// The most recent non-probe measurement recorded under `id` across passes (fallback when a real pass reuses an
+/// outer container's measure and skips re-running the inner probe).
+pub(crate) fn last_measured(ctx: &Context, id: Id) -> Option<Measured> {
+    let moment = Moment::of(ctx);
+    with(ctx, &moment, |memory| {
+        if memory.probing() {
+            return None;
+        }
+        match memory.measured.get(&id) {
+            Some(Found { recorded: Recorded::Measured(measured), .. }) => Some(*measured),
+            _ => None,
+        }
+    })
+}
+
 /// Reads several measurements from one pass and one visit to the viewport's records. Like [`peeking`], this holds
 /// the service lock while `f` runs: only consult the reader and local data in that callback.
 pub(crate) fn with_measured<R>(ctx: &Context, f: impl FnOnce(&dyn Fn(Id) -> Option<Measured>) -> R) -> R {

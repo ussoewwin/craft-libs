@@ -1389,9 +1389,15 @@ fn fits_line(ui: &mut Ui, key: Id, least: bool, show: &mut dyn FnMut(&mut Ui)) -
     let env = Env::of(ui);
     let room = if least { ui.available_width().min(flow_room(ui, &env).x) } else { ui.available_width() };
     if !measure::active(&ctx) {
-        return layout_memory::measured(&ctx, key).is_none_or(|found| {
-            found.took.x > 0.0 && (!least || !room.is_finite() || found.took.y <= room + ONE_LINE_SLACK)
-        });
+        if let Some(found) = layout_memory::measured(&ctx, key) {
+            return found.took.x > 0.0 && (!least || !room.is_finite() || found.took.y <= room + ONE_LINE_SLACK);
+        }
+        if least
+            && let Some(found) = layout_memory::last_measured(&ctx, key)
+        {
+            return !room.is_finite() || found.took.y <= room + ONE_LINE_SLACK;
+        }
+        return true;
     }
     if least && env.least {
         return false;
