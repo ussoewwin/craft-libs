@@ -2465,12 +2465,12 @@ impl BodyHooks<'_> {
         let took = took.map(|size| Vec2::new(size.x, size.y + ended));
         Env::restore_boxed(run.ctx, &mut installed);
         let took = took.unwrap_or_else(|| body_ui.min_rect().size());
-        self.body_took(run, took, &labels)
+        self.body_took(run, took, &mut labels)
     }
 
     /// What the body took, as its container counts it, and what its rows found of the label columns.
     #[inline(never)]
-    fn body_took(&mut self, run: &BodyRun<'_>, took: Vec2, labels: &LabelsFound) -> Option<Vec2> {
+    fn body_took(&mut self, run: &BodyRun<'_>, took: Vec2, labels: &mut LabelsFound) -> Option<Vec2> {
         // A content-sized column of rows takes, in a measuring run, the width they take at its group's widest
         // label: the rows measured before the widest one measured against a narrower column.
         let wide = self.wide();
@@ -2481,10 +2481,10 @@ impl BodyHooks<'_> {
         };
         // A content-sized body hands its rows' reaches on to the group around once its measure is known.
         if !run.real && !wide {
-            self.reached = labels.reached.map(|reached| (reached, !matches!(run.layout, layout::BodyLayout::Stack)));
+            self.reached = labels.reached.take().map(|reached| (reached, !matches!(run.layout, layout::BodyLayout::Stack)));
         }
         if !run.real {
-            self.unsettled = labels.unsettled;
+            self.unsettled = labels.unsettled.take();
         }
         Some(took)
     }
