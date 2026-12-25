@@ -2027,7 +2027,12 @@ fn room_step(t: &mut dyn Erased, ui: &Ui, at: ShowAt, begun: &Begun) -> Room {
     // room (`mount_room`). A body that fills the width of a bounded room takes the room or its share of it (`sized`),
     // so it is no unit.
     let in_flow = matches!(at, ShowAt::Flow) && t.fills().is_none();
-    let fill_body = shape == ShapeKind::Body && in_flow && t.in_flow() && t.fills_width() && crate::layout::flow_room(ui, &begun.place).x.is_finite();
+    let fill_body = shape == ShapeKind::Body
+        && in_flow
+        && t.in_flow()
+        && t.fills_width()
+        && begun.place.gives_width()
+        && crate::layout::flow_room(ui, &begun.place).x.is_finite();
     let shrink = env.shrink.filter(|_| in_flow && (shape == ShapeKind::Leaf || (shape == ShapeKind::Body && t.in_flow() && !fill_body)));
     let given = match shrink {
         Some(crate::layout::Shrink::Apply(row)) => crate::layout::shrink_cap(ctx, row, id),

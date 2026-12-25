@@ -1386,19 +1386,11 @@ pub fn fits_one_line_narrowed(ui: &mut Ui, key: Id, mut show: impl FnMut(&mut Ui
 /// `fits_one_line` under the record key `key`, with every leaf at its least width when `least` is set.
 fn fits_line(ui: &mut Ui, key: Id, least: bool, show: &mut dyn FnMut(&mut Ui)) -> bool {
     let ctx = ui.ctx().clone();
-    let env = Env::of(ui);
-    let room = if least { ui.available_width().min(flow_room(ui, &env).x) } else { ui.available_width() };
     if !measure::active(&ctx) {
-        if let Some(found) = layout_memory::measured(&ctx, key) {
-            return found.took.x > 0.0 && (!least || !room.is_finite() || found.took.y <= room + ONE_LINE_SLACK);
-        }
-        if least
-            && let Some(found) = layout_memory::last_measured(&ctx, key)
-        {
-            return !room.is_finite() || found.took.y <= room + ONE_LINE_SLACK;
-        }
-        return true;
+        return layout_memory::measured(&ctx, key).is_none_or(|found| found.took.x > 0.0);
     }
+    let room = ui.available_width();
+    let env = Env::of(ui);
     if least && env.least {
         return false;
     }
@@ -1421,7 +1413,7 @@ fn fits_line(ui: &mut Ui, key: Id, least: bool, show: &mut dyn FnMut(&mut Ui)) -
     {
         scope::record_row_min(&ctx, container, took.x);
     }
-    found(&ctx, true, key, Vec2::new(room, 0.0), Vec2::new(if fits { 1.0 } else { 0.0 }, took.x));
+    found(&ctx, true, key, Vec2::new(room, 0.0), Vec2::new(if fits { 1.0 } else { 0.0 }, 0.0));
     fits
 }
 
