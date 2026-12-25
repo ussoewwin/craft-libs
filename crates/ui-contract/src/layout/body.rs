@@ -3334,6 +3334,7 @@ pub(crate) struct BodyLine {
 /// `Center`, `SpaceBetween`): the width the body asks for, where the room it is placed in spans wider. `line` is what
 /// an unwrapped `Row` body's line starts from: the line it shares with its container's inline header or end region,
 /// which it sets its children on, and its least height.
+#[inline(never)]
 pub(crate) fn run_body_measured<R>(
     ui: &mut Ui,
     env: &Env,
@@ -3394,12 +3395,12 @@ struct RowIn {
 #[inline(never)]
 fn run_stack<R>(ui: &mut Ui, env: &Env, at: &RowIn, body: impl FnMut(&mut Ui) -> R) -> R {
     let ctx = ui.ctx().clone();
-    let env = env.derive_local(|scoped| {
+    let env = env.derive_local_boxed(|scoped| {
         scoped.shrink = Some(Shrink::Fit);
         scoped.flow_body = Some(at.id);
         scoped.stack_gap = Some((at.id, at.gap.y));
     });
-    let mut installed = Env::install_boxed(ui, env.clone());
+    let mut installed = Env::install_boxed(ui, (*env).clone());
     let mut body = body;
     let body = move |ui: &mut Ui, _: &Env| body(ui);
     // A held child of a column whose own room is unbounded keeps the width it measured at. A row counting the unit
@@ -3491,7 +3492,7 @@ fn run_start_row<R>(ui: &mut Ui, env: &Env, at: &RowIn, top: bool, mut body: imp
     }
     let mut row_height = 0.0_f32;
     let inner = run_sharing(ui, env, id, Axis::X, child::row_layout(rtl, false), |ui, sweep| {
-        let row = sweep.derive_local(|scoped| {
+        let row = sweep.derive_local_boxed(|scoped| {
             scoped.row_room = Some(room.width());
             scoped.row_line = line;
             if line.is_some() {
@@ -3499,7 +3500,7 @@ fn run_start_row<R>(ui: &mut Ui, env: &Env, at: &RowIn, top: bool, mut body: imp
             }
             scoped.flow_body = Some(id);
         });
-        let mut installed = Env::install_boxed(ui, row.clone());
+        let mut installed = Env::install_boxed(ui, (*row).clone());
         let inner = run_shrinking(ui, &row, id, &mut body);
         Env::restore_boxed(&ctx, &mut installed);
         if top {

@@ -1375,7 +1375,7 @@ impl BodyHooks<'_> {
     fn measure_run(&mut self, pass: &mut dyn ContainerPass<'_>, at: &Measuring<'_, '_>, key: MeasureKey, content: Option<Vec2>) -> Vec2 {
         let padding = pass.style_padding();
         let (layer, rect) = self.begin_measure_run(at, pass.core_mut(), padding);
-        let mut values = AppValues::default();
+        let mut values = Box::new(AppValues::default());
         pass.content_env(&mut values);
         if let Some(scroll) = scroll_of(&self.props) {
             self.scrolled_sweeps(pass, at, (layer, rect), &values, scroll);
@@ -1464,6 +1464,7 @@ impl BodyHooks<'_> {
     }
 
     /// The measuring run's sweeps of the regions at the view it lays the content out for.
+    #[inline(never)]
     fn sweeps(&mut self, pass: &mut dyn ContainerPass<'_>, at: &Measuring<'_, '_>, (layer, rect): (areas::LayerKey, Rect), values: &AppValues) {
         if self.props.end.is_some_and(|end| end.fit) {
             self.fitting_sweeps(pass, at, (layer, rect), values);
@@ -1571,6 +1572,7 @@ impl BodyHooks<'_> {
     /// One sweep of the measuring run: the regions in an invisible sizing pass at `rect` on `layer`, as `content` runs
     /// them. The regions take explicit scope ids under the container's id, so every component in them gets the id the
     /// real run gives it and the records it leaves match.
+    #[inline(never)]
     fn sweep(&mut self, pass: &mut dyn ContainerPass<'_>, at: &Measuring<'_, '_>, (layer, rect): (areas::LayerKey, Rect), values: &AppValues) {
         let ctx = at.ui.ctx();
         let mut measure_ui = measure_ui(ctx, pass.core().id, layer, rect);

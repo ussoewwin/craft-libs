@@ -1328,6 +1328,12 @@ impl Env {
         Env { scoped: Arc::new(scoped) }
     }
 
+    /// Heap-allocated variant of [`Self::derive_local`] so recursive layout/host frames keep only a pointer.
+    #[inline(never)]
+    pub(crate) fn derive_local_boxed(&self, f: impl FnOnce(&mut Scoped)) -> Box<Env> {
+        Box::new(self.derive_local(f))
+    }
+
     /// Reuse a sweep's scope while it is uniquely held. A captured child env keeps its snapshot. The scope key is
     /// computed again by the first view that asks after the edit.
     pub(crate) fn local_mut(&mut self) -> &mut Scoped {

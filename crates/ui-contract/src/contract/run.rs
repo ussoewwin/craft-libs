@@ -1027,6 +1027,7 @@ fn create_node(ctx: &Context, ui: &Ui, id: Id, member: bool, role: Role, inert: 
 /// Steps 6 to 16, in the `Ui` the host gives, inside the component's focus scope. Children run inside the overlay
 /// step, `paint`, the content and `paint_over`; each step group is its own function, so during a child's run this
 /// level keeps only its `HostStep`, on the heap.
+#[inline(never)]
 fn run_in_host(p: &mut Pass<'_, '_, '_>, ui: &mut Ui, host_at: Option<ShowAt>, host_env: Option<&Env>) {
     let scope = if p.explicitly_inert { None } else { enter_scope(p, ui) };
     let env = host_env.unwrap_or(p.env);
@@ -1034,9 +1035,9 @@ fn run_in_host(p: &mut Pass<'_, '_, '_>, ui: &mut Ui, host_at: Option<ShowAt>, h
     let place = host_env.unwrap_or(p.place);
     let shown_clip = ui.clip_rect();
     if let Some(mut h) = sense_steps(p, ui, (host_at, place), env) {
-        let strip_env = h.strip_row.map(|row| env.derive_local(|scoped| scoped.scroll_reveal_row = Some(row)));
-        let mut installed = strip_env.as_ref().map(|env| Env::install_boxed(ui, env.clone()));
-        let env = strip_env.as_ref().unwrap_or(env);
+        let strip_env = h.strip_row.map(|row| env.derive_local_boxed(|scoped| scoped.scroll_reveal_row = Some(row)));
+        let mut installed = strip_env.as_deref().map(|env| Env::install_boxed(ui, env.clone()));
+        let env = strip_env.as_deref().unwrap_or(env);
         sensing::open_host(ui);
         update_steps(p, env, &h);
         overlay_step(p, ui, env, &h);
@@ -1853,6 +1854,7 @@ fn run_in_context(t: &mut dyn Erased, ui: &mut Ui, at: ShowAt, tip: Option<TipFn
 /// Steps 1 to 17 of `run`. A component's children run inside step 5 (a body's measuring run) and inside the passes
 /// of steps 6 to 16, so the frames on that path keep only what the run reads after them: each step runs in its own
 /// function, and `run_steps` holds what steps 1 to 5 found.
+#[inline(never)]
 fn run_steps(t: &mut dyn Erased, ui: &mut Ui, at: ShowAt, tip: Option<TipFn<'_>>, place: Env) {
     let begun = begin(t, ui, place);
     let mut stage = begun.open_stage(t);
