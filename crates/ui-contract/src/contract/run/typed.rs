@@ -130,9 +130,9 @@ impl<'c, 'h, C: Component> Typed<'c, 'h, C> {
     /// Step 17's `finish`: the component leaves `Typed` only now, after its children ran.
     // Takes the component out after the children ran; opt-level 2 inlines it into `with_cx`, whose frame then holds a copy during them.
     #[inline(never)]
-    fn finish(&mut self, cx: Cx<'_, C>, real: bool) {
+    fn finish_boxed(&mut self, cx: Box<Cx<'_, C>>, real: bool) {
         let id = cx.core.id;
-        let output = self.comp.take().finish(cx);
+        let output = self.comp.take().finish(*cx);
         debug_assert!(!real || crate::contract::Outcome::response(&output).id == id, "an output's Response is the component's own");
         self.output = Some(output);
     }
@@ -228,7 +228,7 @@ impl<C: Component> Erased for Typed<'_, '_, C> {
     fn with_cx<'a>(&mut self, core: &'a mut CxCore<'a>, style: &'a dyn StyleView, rest: &mut dyn FnMut(&mut dyn ErasedPass<'a>) -> bool) {
         let mut cx = self.cx_boxed(core, style);
         let real = rest(&mut TypedPass { comp: self.comp.get(), hooks: &mut *self.hooks, cx: &mut cx, parts_value: None });
-        self.finish(*cx, real);
+        self.finish_boxed(cx, real);
     }
 
     fn shape(&self) -> ShapeKind {

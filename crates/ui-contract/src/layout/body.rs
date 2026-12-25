@@ -1387,7 +1387,10 @@ pub fn fits_one_line_narrowed(ui: &mut Ui, key: Id, mut show: impl FnMut(&mut Ui
 fn fits_line(ui: &mut Ui, key: Id, least: bool, show: &mut dyn FnMut(&mut Ui)) -> bool {
     let ctx = ui.ctx().clone();
     if !measure::active(&ctx) {
-        return layout_memory::measured(&ctx, key).is_none_or(|found| found.took.x > 0.0);
+        let room = ui.available_width();
+        return layout_memory::measured(&ctx, key).is_none_or(|found| {
+            found.took.x > 0.0 && (!least || !room.is_finite() || found.took.y <= room + ONE_LINE_SLACK)
+        });
     }
     let room = ui.available_width();
     let env = Env::of(ui);
@@ -1413,7 +1416,7 @@ fn fits_line(ui: &mut Ui, key: Id, least: bool, show: &mut dyn FnMut(&mut Ui)) -
     {
         scope::record_row_min(&ctx, container, took.x);
     }
-    found(&ctx, true, key, Vec2::new(room, 0.0), Vec2::new(if fits { 1.0 } else { 0.0 }, 0.0));
+    found(&ctx, true, key, Vec2::new(room, 0.0), Vec2::new(if fits { 1.0 } else { 0.0 }, took.x));
     fits
 }
 
@@ -1764,6 +1767,7 @@ fn shrink_widths_in_turn(units: &[ShrinkUnit], first: &[bool], fixed: f32, room:
 /// most at its width. Every sweep runs in a child of `ui` with its layout, so the children get the same ids in each,
 /// and the records a measuring run leaves are the ones the real run's children read and check. `place` is the env
 /// installed for `ui`.
+#[inline(never)]
 fn run_shrinking<R>(ui: &mut Ui, place: &Env, id: Id, mut body: impl FnMut(&mut Ui) -> R) -> R {
     let ctx = ui.ctx().clone();
     let layout = *ui.layout();
@@ -2008,6 +2012,7 @@ fn shrink_room(ui: &Ui, env: &Env) -> f32 {
 /// Runs `body` as the content of the `Stack` (along y) or unwrapped `Row` (along x) body `id` in `ui`, the block
 /// it is placed in, when the body is given that axis. A measuring run is `measure_sharing`'s; the real run gives each
 /// child that fills the share its record holds. `body` gets the env installed for the `Ui` it runs in.
+#[inline(never)]
 fn run_sharing<R>(ui: &mut Ui, env: &Env, id: Id, axis: Axis, layout: egui::Layout, mut body: impl FnMut(&mut Ui, &Env) -> R) -> R {
     let ctx = ui.ctx().clone();
     if measure::active(&ctx) {
