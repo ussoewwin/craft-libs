@@ -805,6 +805,7 @@ impl BodyHooks<'_> {
         }
     }
 
+    #[inline(never)]
     fn content_in<'a>(&mut self, pass: &mut dyn ContainerPass<'a>, ui: &mut Ui, env: &Env, values: &AppValues) {
         let props = Arc::clone(&self.props);
         // The band of the container's own footer parts is reserved before any region is placed.
@@ -1370,6 +1371,7 @@ impl BodyHooks<'_> {
 
     /// The measuring run of the regions in `self.room`, under the inputs `key`: what they took together, padding
     /// included. `content`: the size the body's content took in the run taken back before this one, recorded with it.
+    #[inline(never)]
     fn measure_run(&mut self, pass: &mut dyn ContainerPass<'_>, at: &Measuring<'_, '_>, key: MeasureKey, content: Option<Vec2>) -> Vec2 {
         let padding = pass.style_padding();
         let (layer, rect) = self.begin_measure_run(at, pass.core_mut(), padding);
@@ -2416,6 +2418,7 @@ impl BodyHooks<'_> {
 
     /// The body region's run at `at` in `parent`: its `Ui`, its layout and the label columns its rows share, then the
     /// body-end hook `end`. Returns the size the body took.
+    #[inline(never)]
     fn run_body(
         &mut self,
         run: &BodyRun<'_>,
@@ -2427,7 +2430,7 @@ impl BodyHooks<'_> {
     ) -> Option<Vec2> {
         let mut body_ui = body_ui(run, parent, at);
         let mut installed = Env::install_boxed(&body_ui, run.env.clone());
-        let mut labels = LabelsFound::default();
+        let mut labels = Box::new(LabelsFound::default());
         // The size the body took: a scrolling body takes the visible part of its content, since its region is a
         // child that allocates nothing in `body_ui`.
         let took = match run.scroll {
@@ -2460,7 +2463,7 @@ impl BodyHooks<'_> {
         let took = took.map(|size| Vec2::new(size.x, size.y + ended));
         Env::restore_boxed(run.ctx, &mut installed);
         let took = took.unwrap_or_else(|| body_ui.min_rect().size());
-        self.body_took(run, took, labels)
+        self.body_took(run, took, *labels)
     }
 
     /// What the body took, as its container counts it, and what its rows found of the label columns.
@@ -2735,7 +2738,10 @@ impl BodyHooks<'_> {
         if !plan.is_open {
             return;
         }
-        let at = Rect::from_min_size(plan.regions.body.min, Vec2::INFINITY);
+        // Right to left the content starts at the right edge, which must be finite to give the content a width: the room
+        // is as wide as a scrolling region there, as the body's is (`regions`).
+        let width = if plan.rtl { crate::contract::MAX_EXTENT } else { f32::INFINITY };
+        let at = Rect::from_min_size(plan.regions.body.min, Vec2::new(width, f32::INFINITY));
         let mut footer_ui = plan.frame().region(ui, "footer", at);
         let share = plan.share(false);
         let (comp, core) = pass.split();

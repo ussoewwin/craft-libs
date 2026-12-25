@@ -6,14 +6,13 @@ use super::placement::{StandardRestart, placement_of, window_known};
 use super::shell::{base_shell, shell_of, window_info};
 use super::spec::frame_of;
 use super::viewport::{applied_level, owners_below};
-use super::{Record, WindowLevel, keep_root_frame, shared};
+use super::{Record, keep_root_frame, shared};
 use crate::runtime::egui::access::{AccessTree, Declared, NodeKey};
 use crate::runtime::egui::injected::{self, InjectedPointer, Released};
 use crate::runtime::egui::input_filter;
 use crate::runtime::egui::screenshot::{ScreenshotFacts, ScreenshotSlot};
 use crate::runtime::egui::{pass, screenshot, viewports};
 use crate::runtime::frame::PerViewport;
-use crate::runtime::overlay;
 use crate::runtime::{inputs, replay};
 use craft_behavior::placement::Placement;
 use craft_behavior::{Monitor, PointerButton};
@@ -682,14 +681,11 @@ impl WindowHost {
         let mut under: Vec<(ViewportId, WindowFacts)> = viewports::reported(&self.ctx)
             .into_iter()
             .filter(|(viewport, _)| {
-                let (excluded, palette) = PerViewport::<Record>::with_existing(&self.ctx, *viewport, |record| {
+                !PerViewport::<Record>::with_existing(&self.ctx, *viewport, |record| {
                     let hidden = record.is_hidden() || record.awaiting_first_paint || record.hidden_by_app();
-                    let excluded = hidden || record.lifted || record.lets_pointer_through();
-                    let palette = record.level == Some(WindowLevel::Palette) && record.kind != Some(WindowKind::Document);
-                    (excluded, palette)
+                    hidden || record.lifted || record.lets_pointer_through()
                 })
-                .unwrap_or((false, false));
-                !excluded && !(palette && overlay::modal_elsewhere(&self.ctx, *viewport))
+                .unwrap_or(false)
             })
             .filter_map(|(viewport, _)| self.facts(viewport).map(|facts| (viewport, facts)))
             .filter(|(viewport, facts)| {

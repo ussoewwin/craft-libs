@@ -28,9 +28,10 @@ use crate::runtime::access::part_key;
 use crate::runtime::commands::{CommandSet as _, CommandState, Commands as _};
 use crate::runtime::env::{Env, Label, Message};
 use crate::runtime::focus::{self, FocusTarget};
+use crate::runtime::keys;
 use crate::runtime::words::CommonWords;
 use crate::text::TextField;
-use craft_behavior::{IconId, Value};
+use craft_behavior::{IconId, Intent, Value};
 use craft_theme::Variant;
 use egui::{Response, Ui};
 use std::hash::Hash;
@@ -620,7 +621,14 @@ impl<K: Value + Eq + Hash + crate::contract::MemoProps + 'static> Prompt<'_, '_,
             if let Some(value) = edit.value() {
                 draft.text.clone_from(value);
             }
-            (submitted, escaped) = (edit.submitted, edit.escaped);
+            let mut field_escaped = false;
+            if !edit.escaped && focus::is_focused(ui.ctx(), edit.response.id) {
+                let rtl = Env::of(ui).direction.is_rtl();
+                let mut intents = keys::intents_of(ui.ctx(), Some(edit.response.id), rtl);
+                field_escaped = intents.take(Intent::Cancel);
+                keys::settle(ui.ctx(), Some(edit.response.id), &intents);
+            }
+            (submitted, escaped) = (edit.submitted, edit.escaped || field_escaped);
         }
         let commit = if self.own_line && draft.target.is_none() { words.save.clone() } else { self.common.ok.clone() };
         // On its own line the prompt is a row of the panel, not a dialog: its commit stands plain beside the field, as
