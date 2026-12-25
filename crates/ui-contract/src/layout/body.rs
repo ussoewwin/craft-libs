@@ -1386,14 +1386,13 @@ pub fn fits_one_line_narrowed(ui: &mut Ui, key: Id, mut show: impl FnMut(&mut Ui
 /// `fits_one_line` under the record key `key`, with every leaf at its least width when `least` is set.
 fn fits_line(ui: &mut Ui, key: Id, least: bool, show: &mut dyn FnMut(&mut Ui)) -> bool {
     let ctx = ui.ctx().clone();
+    let env = Env::of(ui);
+    let room = if least { ui.available_width().min(flow_room(ui, &env).x) } else { ui.available_width() };
     if !measure::active(&ctx) {
-        let room = ui.available_width();
         return layout_memory::measured(&ctx, key).is_none_or(|found| {
             found.took.x > 0.0 && (!least || !room.is_finite() || found.took.y <= room + ONE_LINE_SLACK)
         });
     }
-    let room = ui.available_width();
-    let env = Env::of(ui);
     if least && env.least {
         return false;
     }

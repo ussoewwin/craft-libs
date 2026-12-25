@@ -402,3 +402,7 @@ opt-level = 3
 # 2 MiB stack of a test thread. The apps this reader came from build their crates at this level.
 [profile.dev.package.craft-affinity]
 opt-level = 1
+
+# Sixteen nested containers overflow a 448 KiB stack in unoptimized Windows debug test builds.
+[profile.dev.package.craft-ui-contract]
+opt-level = 1
