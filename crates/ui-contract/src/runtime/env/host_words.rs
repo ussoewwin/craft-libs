@@ -47,13 +47,20 @@ pub(super) fn host_format(ctx: &Context, host: Option<&Arc<Host>>) -> Arc<Format
 /// numbers (`host_format`), and the same contract - the format follows the region, not the interface
 /// language, so a trial that reads weekday names must ask the format for them rather than assume
 /// English.
+#[derive(Default)]
+struct SystemDates(Option<Arc<DateFormat>>);
+
+/// Overrides the fallback date format (used when no `Host` provides catalogs) for a test context.
+#[cfg(feature = "testing")]
+pub(crate) fn set_test_dates(ctx: &Context, dates: Arc<DateFormat>) {
+    Service::<SystemDates>::of(ctx).with(|system| system.0 = Some(dates));
+}
+
 pub(super) fn host_dates(ctx: &Context, host: Option<&Arc<Host>>) -> Arc<DateFormat> {
     if let Some(i18n) = host.and_then(|host| host.i18n_shared()) {
         return i18n.dates();
     }
-    #[derive(Default)]
-    struct System(Option<Arc<DateFormat>>);
-    Service::<System>::of(ctx).with(|system| Arc::clone(system.0.get_or_insert_with(|| Arc::new(DateFormat::new(&craft_i18n::Region::system())))))
+    Service::<SystemDates>::of(ctx).with(|system| Arc::clone(system.0.get_or_insert_with(|| Arc::new(DateFormat::new(&craft_i18n::Region::system())))))
 }
 
 /// `words` with `rows` over them, built once per (inherited words, rows): a clone of a `Words` starts with an

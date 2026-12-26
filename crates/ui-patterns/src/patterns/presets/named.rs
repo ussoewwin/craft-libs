@@ -338,7 +338,7 @@ impl<'a, K: Value + Eq + Hash + crate::contract::MemoProps + 'static> NamedPrese
         let mut events: Vec<NamedPresetEvent<K>> = Vec::new();
         let mut from_picker: Vec<PresetEvent<K>> = Vec::new();
 
-        let field = Field::new(label.clone()).command_scope(NamedPresetCommands::SCOPE);
+        let field = Field::new(label.clone()).command_scope(NamedPresetCommands::SCOPE).sizing(crate::contract::Sizing::Content);
         let field = match layout {
             Some(layout) => field.layout(layout),
             None => field,

@@ -167,6 +167,8 @@ impl Frames {
     pub fn install(&mut self) {
         let installed = crate::install(&self.ctx, super::install_spec());
         debug_assert!(installed.is_ok(), "the context takes the runtime once");
+        // Match upstream CI (`en-US`) when tests do not install an explicit `Host` region.
+        crate::runtime::env::host_words::set_test_dates(&self.ctx, Arc::new(craft_i18n::DateFormat::from_tag("en-US")));
     }
 
     /// The host every following frame is given.
