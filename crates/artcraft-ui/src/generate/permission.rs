@@ -49,7 +49,7 @@ impl PermissionRow {
             PermissionShown::UntilTurnedOff => words.permission_always.clone(),
             PermissionShown::Until(at) => {
                 let style = if at.date == self.today { DateStyle::TIME } else { DateStyle::DATE_TIME };
-                words.permission_until.fill(&[("when", &env.dates().format(at, style))]).into()
+                words.permission_until.fill(&[("when", &crate::dates(&env).format(at, style))]).into()
             }
         };
         let mut off = false;

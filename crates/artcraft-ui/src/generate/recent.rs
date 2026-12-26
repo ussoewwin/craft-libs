@@ -66,7 +66,7 @@ fn row(ui: &mut Ui, words: &ArtCraftWords, view: &GenerateView, picture: &Recent
     let mut action = None;
     let env = Env::of(ui);
     let style = if picture.at.date == view.today { DateStyle::TIME } else { DateStyle::DATE };
-    let when = env.dates().format(picture.at, style);
+    let when = crate::dates(&env).format(picture.at, style);
     let made = words.made_by.fill(&[("when", &when), ("model", &picture.model)]);
     let row = Row::new().fill_width().gap(Gap::Item).center_line().align(RowAlign::SpaceBetween);
     row.label(picture.description.clone()).id_salt(picture.id.as_str()).show(ui, |ui, _| {

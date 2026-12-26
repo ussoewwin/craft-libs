@@ -483,7 +483,7 @@ impl SignedInPanel<'_> {
                     let title = picture.title.clone().map_or_else(|| words.picture.clone(), Label::from);
                     Text::new(title).role(TypeRole::BodyStrong).elide(Elide::End).show(ui);
                     if let Some(made) = picture.made {
-                        let made = Env::of(ui).dates().format(made, DateStyle::DATE_TIME);
+                        let made = crate::dates(&Env::of(ui)).format(made, DateStyle::DATE_TIME);
                         Text::new(made).shade(Shade::Muted).elide(Elide::End).show(ui);
                     }
                 });

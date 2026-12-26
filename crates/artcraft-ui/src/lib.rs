@@ -88,3 +88,14 @@ fn takes_press(ctx: &egui::Context, since: Option<f64>) -> bool {
 fn by_person(ctx: &egui::Context) -> bool {
     !craft_ui::patterns::language_packs::injected(ctx)
 }
+
+/// The date format for ArtCraft screens: uses the host's format when present, and defaults
+/// unhosted screen-testing runs (`feature = "screen-testing"`) to `en-US` matching upstream CI.
+pub(crate) fn dates(env: &craft_ui::runtime::env::Env) -> std::sync::Arc<craft_i18n::DateFormat> {
+    #[cfg(feature = "screen-testing")]
+    if env.view().host().is_none() {
+        static EN_US: std::sync::OnceLock<std::sync::Arc<craft_i18n::DateFormat>> = std::sync::OnceLock::new();
+        return std::sync::Arc::clone(EN_US.get_or_init(|| std::sync::Arc::new(craft_i18n::DateFormat::from_tag("en-US"))));
+    }
+    env.dates()
+}

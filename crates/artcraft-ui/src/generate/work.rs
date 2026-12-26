@@ -235,7 +235,7 @@ pub(crate) fn question(ui: &mut Ui, words: &ArtCraftWords, view: &GenerateView, 
         }
         for candidate in &question.candidates {
             let style = if candidate.at.date == view.today { DateStyle::TIME } else { DateStyle::DATE_TIME };
-            let made = words.made_by.fill(&[("when", &env.dates().format(candidate.at, style)), ("model", &candidate.model)]);
+            let made = words.made_by.fill(&[("when", &crate::dates(&env).format(candidate.at, style)), ("model", &candidate.model)]);
             Row::new().fill_width().wrap(true).align(RowAlign::SpaceBetween).id_salt(candidate.key.as_str()).show(ui, |ui, _| {
                 Text::new(made.clone()).show(ui);
                 if clicked(&Button::new(words.this_is_mine.clone()).description(made.clone()).id_salt("mine").show(ui)) {

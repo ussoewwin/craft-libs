@@ -238,17 +238,17 @@ pub(crate) fn credits_text(env: &Env, words: &ArtCraftWords, credits: u64) -> St
 /// The last known balance `last` as a line that says when it was read: "512 credits, last checked 10:42".
 pub(crate) fn last_checked_text(env: &Env, words: &ArtCraftWords, last: LastBalance) -> String {
     let style = if last.at.date == last.today { DateStyle::TIME } else { DateStyle::DATE_TIME };
-    let time = env.dates().format(last.at, style);
+    let time = crate::dates(env).format(last.at, style);
     words.credits_last.fill(&[("credits", &credits_text(env, words, last.credits)), ("time", &time)])
 }
 
 /// The last known balance `last` as a sentence, with its date when it was read on another day.
 pub(crate) fn last_balance_text(env: &Env, words: &ArtCraftWords, last: LastBalance) -> String {
     let credits = credits_text(env, words, last.credits);
-    let time = env.dates().format(last.at, DateStyle::TIME);
+    let time = crate::dates(env).format(last.at, DateStyle::TIME);
     if last.at.date == last.today {
         return words.balance_unknown_last.fill(&[("credits", &credits), ("time", &time)]);
     }
-    let date = env.dates().format(last.at, DateStyle::DATE);
+    let date = crate::dates(env).format(last.at, DateStyle::DATE);
     words.balance_unknown_dated.fill(&[("credits", &credits), ("date", &date), ("time", &time)])
 }

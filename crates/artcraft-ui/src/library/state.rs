@@ -233,7 +233,7 @@ impl LibraryState {
 pub(crate) fn name_of(env: &Env, words: &LibraryWords, picture: Option<&LibraryPicture>) -> String {
     match picture.map(|picture| (&picture.title, picture.made)) {
         Some((Some(title), _)) => title.clone(),
-        Some((None, Some(made))) => words.picture_made.fill(&[("when", &env.dates().format(made, DateStyle::DATE_TIME))]),
+        Some((None, Some(made))) => words.picture_made.fill(&[("when", &crate::dates(env).format(made, DateStyle::DATE_TIME))]),
         Some((None, None)) | None => words.picture.as_str().to_owned(),
     }
 }
