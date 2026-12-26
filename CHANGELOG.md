@@ -1,3 +1,15 @@
+## v1.4.0
+
+- **Release Notes:** [GitHub Release v1.4.0](https://github.com/ussoewwin/craft-libs/releases/tag/v1.4.0)
+
+### 2026-12-26 - Upstream Main Merged (`22f3fe41fb..b4436502e0`)
+
+- **Changed**: **upstream main is merged (`416eaa1bcd`, `1023 files changed, 100089 insertions(+), 8255 deletions(-)`), with post-merge repairs through `d9ca93445f`.** `egui_fork::REV = 3825167ffcd80f99c1c72993f084d7cd86c50ba9`, `winit = 60d49bec0ab21a0f085dd0f89587771d42fdeda4`. The range holds 1,226 upstream commits (769 non-merge).
+- **Merged**: **6 conflicts resolved (`crates/ui-contract/src/contract/body/hooks.rs`, `crates/ui-contract/src/runtime/windows.rs`, `crates/ui-contract/src/runtime/windows/host.rs`, `crates/ui-contract/src/testing/key_trials.rs`, `crates/ui-test-kit/src/windows.rs`, `crates/ui-widgets/src/buttons/icon_button.rs`) and 34 dual-modified kept files (`dropped_upstream = 0`, `lost_fork = 0`).** Restored the upstream doc comment on `synthesized_releases` in `crates/ui-contract/src/runtime/windows.rs` (0 diff vs `b4436502e0`) and restored `crates/ui-test-kit/src/windows.rs` to `upstream/main` (0 diff vs `b4436502e0`). Preserved `japanese_kana_sample` and all fork features intact.
+- **Fixed**: **post-merge repairs across `ui-contract`, `ui-patterns`, and `artcraft-ui` (`b0322cdc3b`..`d9ca93445f`).** Aligned `runtime/windows/host.rs` with upstream OS rules, fixed unbounded row width and handled `Escape` on the preset prompt (`b0322cdc3b`). Boxed `AppValues`, `derive_local`, `Cx`, and `LabelsFound` across `Env::install_boxed` / `restore_boxed`, `body_step_args`, `finish`, and `body_took`, split recursive frames off the stack for the 448 KiB Windows limit, and resolved `clippy::boxed_local` / `&mut LabelsFound` borrow checks (`a5ca1ef8bc`, `fcb1a5ecea`, `30d88b6dc0`, `066c03cbf7`). Enabled `opt-level=1` for `craft-ui-contract` in the dev profile and fixed `fits_one_line_narrowed` / `flow_room` / `last_measured` measurement checks (`a9296c33a6`, `cbe0ad5ba7`). Scoped the `gives_width()` shrink check to `content_in_bar` bodies while restoring `fill_body` for dialog stacks and content sizing for `NamedPresetRow` (`18a7c43e6e`, `24bf15c5cf`, `85780310ca`). Defaulted unhosted `screen-testing` date formatting in `craft-artcraft-ui` to `en-US` without a `OnceLock` static to satisfy `contract/no-global-state` while keeping `Region::system()` for hosted and production environments (`bc6d0c0a94`, `d9ca93445f`).
+- **Measured**: `craftlibs_design_lint` **157 passed / 0 failed** (`59.09s`); `craftlibs_fork_tests` **9,131 passed / 4 skipped** + `craft-pages --features screen-testing --lib` **179 passed / 0 failed** (`409.33s`); `craftlibs_clippy` exit 0 (`12.92s`); `craftlibs_workspace_tests` **36,555 passed (8 slow) / 85 skipped / 0 failed** (`2,330.37s`).
+- See [Release Notes v1.4.0](https://github.com/ussoewwin/craft-libs/releases/tag/v1.4.0) for details.
+
 ## v1.3.9
 
 - **Release Notes:** [GitHub Release v1.3.9](https://github.com/ussoewwin/craft-libs/releases/tag/v1.3.9)
