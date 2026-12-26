@@ -37,7 +37,7 @@ use std::sync::Arc;
 pub(crate) type Held = Arc<dyn std::any::Any + Send + Sync>;
 
 mod app_values;
-pub(crate) mod host_words;
+mod host_words;
 mod overrides;
 mod root;
 mod scrub;

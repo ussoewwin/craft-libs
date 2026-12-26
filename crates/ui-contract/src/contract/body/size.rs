@@ -609,7 +609,7 @@ impl<'b> BodyHooks<'b> {
                     let room = crate::layout::flow_room(ui, env);
                     // A row that shrinks its children to fit gives a body among them a width: it measures and shows
                     // in that room. A body that fills a bounded row takes the rest of it instead.
-                    let fills = self.sizing(props).fills_width() && room.x.is_finite();
+                    let fills = self.sizing(props).fills_width() && (!props.content_in_bar || env.gives_width()) && room.x.is_finite();
                     let cap = match env.shrink {
                         Some(crate::layout::Shrink::Apply(row)) if !fills => crate::layout::shrink_cap(ui.ctx(), row, id).map(|cap| cap.width),
                         _ => None,

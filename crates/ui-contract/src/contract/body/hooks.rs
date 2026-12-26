@@ -214,6 +214,10 @@ impl<C: Container> ShapeHooks<C> for BodyHooks<'_> {
         self.sizing(comp.props(Internal::new())).fills_width()
     }
 
+    fn content_in_bar(&self, comp: &C) -> bool {
+        comp.props(Internal::new()).content_in_bar
+    }
+
     fn fills_width_only(&self, comp: &C) -> bool {
         self.sizing(comp.props(Internal::new())) == Sizing::FillWidth
     }

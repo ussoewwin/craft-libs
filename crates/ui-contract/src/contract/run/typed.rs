@@ -272,6 +272,10 @@ impl<C: Component> Erased for Typed<'_, '_, C> {
         self.hooks.fills_width(self.comp.get_ref())
     }
 
+    fn content_in_bar(&self) -> bool {
+        self.hooks.content_in_bar(self.comp.get_ref())
+    }
+
     fn overflow(&self) -> f32 {
         self.hooks.overflow()
     }
