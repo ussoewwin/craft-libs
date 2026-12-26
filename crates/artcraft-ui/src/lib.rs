@@ -94,8 +94,7 @@ fn by_person(ctx: &egui::Context) -> bool {
 pub(crate) fn dates(env: &craft_ui::runtime::env::Env) -> std::sync::Arc<craft_i18n::DateFormat> {
     #[cfg(feature = "screen-testing")]
     if env.view().host().is_none() {
-        static EN_US: std::sync::OnceLock<std::sync::Arc<craft_i18n::DateFormat>> = std::sync::OnceLock::new();
-        return std::sync::Arc::clone(EN_US.get_or_init(|| std::sync::Arc::new(craft_i18n::DateFormat::from_tag("en-US"))));
+        return std::sync::Arc::new(craft_i18n::DateFormat::from_tag("en-US"));
     }
     env.dates()
 }
