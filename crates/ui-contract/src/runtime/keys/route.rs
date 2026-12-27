@@ -24,7 +24,7 @@ use std::sync::Arc;
 /// A held Space: a pass with neither a release nor a pending one clears the hold (a Space pressed in an earlier pass
 /// is still down), and the pass that brings the release activates the stop that was pressed - as a mouse release
 /// clicks, and even when the focus has moved since, since the held stop's member and root are what the release has.
-fn space_release(ctx: &Context, batch: &Batch, routed: &mut HashMap<Option<Id>, Routed>, activated: &mut IdMap<Id>) {
+fn space_release(ctx: &Context, batch: &Batch, routed: &mut HashMap<Option<Id>, Routed>, activated: &mut IdMap<(Id, bool)>) {
     if !batch.space_release_pending && !batch.space_released {
         return;
     }
