@@ -3,19 +3,20 @@
 This directory holds the technical documentation and architecture specifications for the
 `craft-libs` repository.
 
-## Current state (2026-12-26, `v1.4.0`; verified `d9ca93445f`)
+## Current state (2026-12-28, `v1.4.1`; verified `12413c88fc`)
 
 | Item | Value |
 |---|---|
-| Release | `v1.4.0` (tag `d829be5d96`, docs-only commit `cb4caf5c82` `CHANGELOG.md` after verified code commit `d9ca93445f`) |
-| Verified code | `d9ca93445ff6844c719db43a7ac32793132c30aa` (upstream `22f3fe41fb..b4436502e0` merged at `416eaa1bcd`, behind 0 at merge; `1,226` commits / `769` non-merge, `1,023` files changed, `+100,089 / -8,255`; `6` conflicts resolved, `34` dual-modified kept files; 12 post-merge repairs `b0322cdc3b`..`d9ca93445f`) |
-| Suites | `115` design-lint (`1` slow, `0` skipped) / `8,611` fork (`4` skipped) + `179` `craft-pages` / clippy exit 0 / `34,919` workspace (`9` slow, `85` skipped) (`86.18s / 1,025.78s / 55.75s / 3,826.40s`; job `20261224-173017-craftlibs_all-9c89e9`) |
-| Conflicts | `1` resolved (`crates/font-manager/src/picker/rows.rs`; `18` dual-modified kept files; `dropped_upstream = 0`, `lost_fork = 0`) |
-| Upstream alignment (`v1.4.0`) | `egui_fork::REV = 3825167ffcd80f99c1c72993f084d7cd86c50ba9`, `winit = 60d49bec0ab21a0f085dd0f89587771d42fdeda4`; `416eaa1bcd` merges upstream `22f3fe41fb..b4436502e0`, restoring `crates/ui-contract/src/runtime/windows.rs` (`synthesized_releases` doc comment) and `crates/ui-test-kit/src/windows.rs` to `0` diff vs `b4436502e0`; repairs box recursive `ui-contract` frames + `opt-level=1`, scope `gives_width()` shrink check to `content_in_bar` bodies, and add unhosted `screen-testing` `en-US` date helper in `craft-artcraft-ui` without `OnceLock` (`d9ca93445f`). Consumer boundary: PhotoCraft `v1.7.6` (`f66bbdc85a`, `48+2` manifest refs, `121` `Cargo.lock` entries) preserves `workspace_full_reset` (`05845a4149`) with `0` diff in `craft-libs`. |
-| Pushed to | `fork/main` (`d9ca93445f`, then docs-only `cb4caf5c82`) |
+| Release | `v1.4.1` (tag `3f01671ce1`, docs-only commit `0bd10ac0fa` `CHANGELOG.md` after verified code commit `12413c88fc`) |
+| Verified code | `12413c88fc7eda0106f1c59c240a9073fe828b5e` (upstream `b4436502e0..3355070129` merged at `d0684ff8ab`, behind 0 at merge; `2,281` commits / `1,262` non-merge, `1,313` files changed, `+148,274 / -9,978`; `7` conflicts resolved; 1 post-merge repair `12413c88fc` updating `space_release` `IdMap<(Id, bool)>` in `crates/ui-contract/src/runtime/keys/route.rs`) |
+| Suites | `177` design-lint / `9,676` fork + `182` `craft-pages` / clippy exit 0 / `38,344` workspace (`85` skipped) (`61.89s / 1,498.01s / 617.34s / 6,384.40s`) |
+| Conflicts | `7` resolved (`rows.rs`, `body/hooks.rs`, `body/size.rs`, `run.rs`, `run/typed.rs`, `runtime/keys/input.rs`, `runtime/keys/route.rs`; `dropped_upstream = 0`, `lost_fork = 0`) |
+| Upstream alignment (`v1.4.1`) | `egui_fork::REV = 3825167ffcd80f99c1c72993f084d7cd86c50ba9`, `winit = 60d49bec0ab21a0f085dd0f89587771d42fdeda4`; `d0684ff8ab` merges upstream `b4436502e0..3355070129`, preserving `font-manager` `KANA_SAMPLE`/`shown_name` (`rank.rs:734`), `ui-contract` `space_release` tracking (`IdMap<(Id, bool)>`), `ui-panels`/`ui-widgets` `with_space_activation()`, and `craft-zip` `scan_offsets`. Consumer boundary: PhotoCraft `v1.7.7` (`0fd398f87f`, `48+2` manifest refs, `121` `Cargo.lock` entries) preserves `workspace_full_reset` (`05845a4149`) with `0` diff in `craft-libs`. |
+| Pushed to | `fork/main` (`12413c88fc`, then docs-only `0bd10ac0fa`) |
 
 ## Documents
 
+- The 2026-12-28 `v1.4.1` sync (`b4436502e0..3355070129` merged at `d0684ff8ab`, 7 conflicts, post-merge repair `12413c88fc` updating `space_release` `IdMap<(Id, bool)>`, and 4-suite results: `177` / `9,676+182` / clippy `0` / `38,344`) is recorded in `CHANGELOG.md` (`v1.4.1`) and in `photocraft`'s `md/2026-12-28-merge-code-01-craft-libs.md`. Prior round `v1.4.0` (`d9ca93445f`) remains in `CHANGELOG.md` and `md/2026-12-26-merge-code-01-craft-libs.md`.
 - The 2026-12-26 `v1.4.0` sync (`22f3fe41fb..b4436502e0` merged at `416eaa1bcd`, 6 conflicts, 12 post-merge repairs ending at `d9ca93445f`, and 4-suite results: `157` / `9,131+179` / clippy `0` / `36,555`) is recorded in `CHANGELOG.md` (`v1.4.0`) and in `photocraft`'s `md/2026-12-26-merge-code-01-craft-libs.md`. Prior round `v1.3.9` (`4a1ac23d32`) remains in `CHANGELOG.md` and `md/2026-12-25-merge-code-01-craft-libs.md`.
 - The 2026-12-24 `v1.3.8` sync (`55a005a043..c3fb99ac7c` merged at `f8d37e8ebe`, 3 conflicts, post-merge repair `620122c825`, and 4-suite results) is recorded in `CHANGELOG.md` (`v1.3.8`) and in `photocraft`'s `md/2026-12-24-merge-code-01-craft-libs.md`.
 - The 2026-12-22 `v1.3.7` sync (`51f9512fe1..fc55f798b2` merged at `08ccd985da`, 0 conflicts, post-merge `2488e26438`, and 4-suite results) is recorded in `CHANGELOG.md` (`v1.3.7`) and in `photocraft`'s `md/2026-12-22-merge-code-01-craft-libs.md`.
