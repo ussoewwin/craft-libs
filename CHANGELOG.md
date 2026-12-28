@@ -1,3 +1,15 @@
+## v1.4.1
+
+- **Release Notes:** [GitHub Release v1.4.1](https://github.com/ussoewwin/craft-libs/releases/tag/v1.4.1)
+
+### 2026-12-28 - Upstream Main Merged (`b4436502e0..3355070129`)
+
+- **Changed**: **upstream main is merged (`d0684ff8ab`, `1313 files changed, 148274 insertions(+), 9978 deletions(-)`), with post-merge repairs through `12413c88fc`.** `egui_fork::REV = 3825167ffcd80f99c1c72993f084d7cd86c50ba9`, `winit = 3825167ffcd80f99c1c72993f084d7cd86c50ba9`. The range holds 2281 upstream commits (1262 non-merge).
+- **Merged**: **7 conflict(s) resolved (`crates/font-manager/src/picker/rows.rs`, `crates/ui-contract/src/contract/body/hooks.rs`, `crates/ui-contract/src/contract/body/size.rs`, `crates/ui-contract/src/contract/run.rs`, `crates/ui-contract/src/contract/run/typed.rs`, `crates/ui-contract/src/runtime/keys/input.rs`, `crates/ui-contract/src/runtime/keys/route.rs`) and 32 dual-modified kept files (`dropped_upstream = 0`, `lost_fork = 0`).**
+- **Fixed**: `12413c88fc fix(ui-contract): match activated map type in space_release after upstream repeat tracking`.
+- **Measured**: `craftlibs_clippy` exit 0 (617.34s); `craftlibs_design_lint` exit 0 (61.89s); `craftlibs_fork_tests` exit 0 (1498.01s); `craftlibs_workspace_tests` exit 0 (6384.4s).
+- See [Release Notes v1.4.1](https://github.com/ussoewwin/craft-libs/releases/tag/v1.4.1) for details.
+
 ## v1.4.0
 
 - **Release Notes:** [GitHub Release v1.4.0](https://github.com/ussoewwin/craft-libs/releases/tag/v1.4.0)
