@@ -659,6 +659,7 @@ fn show_lifted(ctx: &Context, waiting: &Waiting, palettes: &[PaletteAt]) {
         layer: open.id,
         owner,
         marks: None,
+        egui_layer: Some(open.layer),
         modal: open.modal.then_some(open.layer),
         owned,
         away,
@@ -696,6 +697,8 @@ struct LiftWindow {
     owner: ViewportId,
     /// For a drop mark's window: the window of the target, and whether the mark shows in this frame.
     marks: Option<(ViewportId, bool)>,
+    /// The egui layer of a lifted layer (`None` for a drop mark's window).
+    egui_layer: Option<areas::Layer>,
     /// The egui layer of an app-modal layer.
     modal: Option<areas::Layer>,
     /// Whether the window belongs to `owner` and stands among the ordinary windows.
@@ -729,7 +732,7 @@ fn on_screen_above(ctx: &Context, window: ViewportId, below: &[ViewportId]) -> (
 /// Opens or keeps the window `lift` and runs `body` in it. Returns whether the window was on the screen before this
 /// frame, or `None` where it did not open.
 fn open_lift(ctx: &Context, lift: &LiftWindow, mut body: impl FnMut(&mut egui::Ui)) -> Option<bool> {
-    let LiftWindow { layer, owner, marks, modal, away, rect, origin, ratio, .. } = *lift;
+    let LiftWindow { layer, owner, marks, egui_layer, modal, away, rect, origin, ratio, .. } = *lift;
     let frame = pass::root_frame_nr(ctx);
     let (id, window) = lift_window(layer);
     // The owner keeps the first frame's paint while the lifted window opens.
@@ -804,11 +807,13 @@ fn open_lift(ctx: &Context, lift: &LiftWindow, mut body: impl FnMut(&mut egui::U
         if shared.shown.len() == before {
             return None;
         }
-        let entry = (owner, window, open.layer, frame);
-        if let Some(existing) = shared.lifts.layers.iter_mut().find(|(_, w, _, _)| *w == window) {
-            *existing = entry;
-        } else {
-            shared.lifts.layers.push(entry);
+        if let Some(egui_layer) = egui_layer {
+            let entry = (owner, window, egui_layer, frame);
+            if let Some(existing) = shared.lifts.layers.iter_mut().find(|(_, w, _, _)| *w == window) {
+                *existing = entry;
+            } else {
+                shared.lifts.layers.push(entry);
+            }
         }
         match shared.lifts.shown.iter_mut().find(|lift| lift.window == window) {
             Some(lift) => {
@@ -1005,6 +1010,7 @@ fn show_mark_window(ctx: &Context, moving: ViewportId, target: ViewportId, shows
         layer,
         owner,
         marks: Some((target, shows)),
+        egui_layer: None,
         rect: Rect::from_min_size(Pos2::ZERO, inner.size()),
         origin: inner.min.to_vec2(),
         ratio: lift_ratio(ctx, layer, &facts),
