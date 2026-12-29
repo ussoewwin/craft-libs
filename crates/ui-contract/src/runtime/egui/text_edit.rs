@@ -1,6 +1,6 @@
 //! Building `TextEdit` and its state: the one caller of egui's text editing.
 
-use crate::runtime::egui::text_ink::{COLORED_TEXT_LIMIT, ColorRange, ColorRanges, RangeInk};
+use crate::primitives::{COLORED_TEXT_LIMIT, ColorRange, ColorRanges, RangeInk};
 use crate::runtime::env::Env;
 use crate::runtime::text_budget::{first_line as cut_first_line, utf16_insert};
 use craft_behavior::CursorPriority;
