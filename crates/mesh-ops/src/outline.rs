@@ -392,7 +392,7 @@ fn group<C: AsRef<[P]>>(contours: &[C], limits: &Limits, keep_largest: bool) -> 
     for i in 0..n {
         depth.push(nest.containers(i, |_| true, &mut work)?.len());
     }
-    let even = |i: usize| depth[i] % 2 == 0;
+    let even = |i: usize| depth[i].is_multiple_of(2);
     // A hole belongs to the innermost containing contour that is itself an outer contour: with
     // overlapping paths the smallest container can be a hole, which has no outline to take it.
     // Of containers that tie on size, the parent is the first in input order that strictly holds
@@ -521,7 +521,7 @@ fn group_by_first_point<C: AsRef<[P]>>(contours: &[C], limits: &Limits) -> Resul
 /// hole of its `parent`, or left out without one.
 fn assemble(cs: Vec<Vec<P>>, depth: &[usize], parent: &[Option<usize>]) -> Result<Vec<Outline>> {
     let n = cs.len();
-    let even = |i: usize| depth[i] % 2 == 0;
+    let even = |i: usize| depth[i].is_multiple_of(2);
     let mut outlines: Vec<Outline> = try_vec(n, "outlines")?;
     let mut slot = try_filled(n, usize::MAX, "outline slots")?;
     let mut order = try_collect(0..n, "contour order")?;
