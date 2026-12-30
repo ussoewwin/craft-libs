@@ -1,3 +1,15 @@
+## v1.4.2
+
+- **Release Notes:** [GitHub Release v1.4.2](https://github.com/ussoewwin/craft-libs/releases/tag/v1.4.2)
+
+### 2026-12-30 - Upstream Main Merged (`3355070129..baecf376e7`)
+
+- **Changed**: **upstream main is merged (`6c2f8be28e`, `1616 files changed, 197515 insertions(+), 16163 deletions(-)`), with post-merge repairs through `d07d6f8530`.** `egui_fork::REV = 3825167ffcd80f99c1c72993f084d7cd86c50ba9`, `winit = 3825167ffcd80f99c1c72993f084d7cd86c50ba9`. The range holds 1750 upstream commits (934 non-merge).
+- **Merged**: **4 conflict(s) resolved (`crates/font-manager/src/picker/rank.rs`, `crates/ui-contract/src/primitives/mod.rs`, `crates/ui-contract/src/runtime/keys/input.rs`, `crates/ui-contract/src/runtime/windows/lift.rs`) and 33 dual-modified kept files (`dropped_upstream = 0`, `lost_fork = 0`).**
+- **Fixed**: `463c69b8bf refactor(ui-contract): adopt upstream primitives::color_ranges and drop duplicate runtime::egui::text_ink`; `eaf0266016 refactor(ui-contract): re-export color_ranges from primitives and drop text_ink module`; `e31ad31246 fix(ui-contract): pass egui_layer through LiftWindow for lifted layer registry`; `d07d6f8530 fix(mesh-ops): use is_multiple_of(2) for clippy manual_is_multiple_of`.
+- **Measured**: `craftlibs_clippy` exit 0 (679.32s); `craftlibs_design_lint` exit 0 (133.67s); `craftlibs_fork_tests` exit 0 (1099.31s); `craftlibs_workspace_tests` exit 0 (5978.01s).
+- See [Release Notes v1.4.2](https://github.com/ussoewwin/craft-libs/releases/tag/v1.4.2) for details.
+
 ## v1.4.1
 
 - **Release Notes:** [GitHub Release v1.4.1](https://github.com/ussoewwin/craft-libs/releases/tag/v1.4.1)
