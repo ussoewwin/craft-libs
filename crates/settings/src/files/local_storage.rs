@@ -50,9 +50,9 @@ impl LocalStorageFiles {
     }
 }
 
-/// The item key of `path`, with `/` separators on every platform.
+/// The item key of `path`.
 fn key(path: &Path) -> String {
-    path.to_string_lossy().replace('\\', "/")
+    path.to_string_lossy().into_owned()
 }
 
 impl SettingsFiles for LocalStorageFiles {
