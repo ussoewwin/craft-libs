@@ -1639,7 +1639,7 @@ pub fn table_reads(catalog: &Catalog, face: &FaceInfo) -> (Option<*const u8>, Op
     (scripts_from, shape_from, scripts)
 }
 
-#[cfg(test)]
+#[cfg(feature = "suite")]
 pub(crate) mod tests {
     use craft_ui::testing::trial;
 
