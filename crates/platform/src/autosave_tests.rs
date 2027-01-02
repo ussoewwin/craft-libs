@@ -363,7 +363,7 @@ fn leftovers_skip_a_live_instance_whose_lock_cannot_be_read() {
     assert_eq!(locks.len(), 1);
     std::fs::set_permissions(&locks[0], std::fs::Permissions::from_mode(0o222)).unwrap();
     if std::fs::File::open(&locks[0]).is_ok() {
-        // This process bypasses file modes (root), so the unreadable lock cannot be made here.
+        eprintln!("SKIPPED: root can read a file whatever its mode is");
         return;
     }
 
@@ -386,6 +386,29 @@ fn an_empty_file_without_a_sidecar_is_not_offered() {
     offered.sort();
     assert_eq!(offered, [dir.join("b.pcraft"), dir.join("c.old")]);
     assert!(dir.join("a.pcraft").exists(), "the file stays");
+}
+
+// A program that reads a FIFO waits until another one writes to it.
+#[test]
+fn what_is_no_file_is_not_offered() {
+    let scratch = Scratch::new();
+    let dir = scratch.0.join("Recovery");
+    let store = RecoveryStore::open(&dir).unwrap();
+    let sidecar = r#"{"name":"b","original":null,"extension":"pcraft","revision":1}"#;
+    for (name, contents) in [("b.json", sidecar), ("b.old", "work"), ("c.json", sidecar), ("d.old", "work")] {
+        std::fs::write(dir.join(name), contents).unwrap();
+    }
+    for name in ["a.pcraft", "b.pcraft", "c.pcraft", "d.pcraft"] {
+        std::fs::create_dir(dir.join(name)).unwrap();
+    }
+    #[cfg(unix)]
+    {
+        assert!(std::process::Command::new("mkfifo").arg(dir.join("e.pcraft")).status().unwrap().success());
+        std::os::unix::fs::symlink(dir.join("e.pcraft"), dir.join("f.pcraft")).unwrap();
+    }
+    let mut offered: Vec<_> = store.leftovers().into_iter().map(|entry| entry.path).collect();
+    offered.sort();
+    assert_eq!(offered, [dir.join("b.old"), dir.join("d.old")]);
 }
 
 // An earlier version locks the file that a link in place of the migration lock names, and can still
